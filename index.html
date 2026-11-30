@@ -82,8 +82,8 @@
         .top-screen {
             position: relative;
             width: 100%;
-            height: calc(100vh - 44px);
-            height: calc(100dvh - 44px);
+            height: 100vh;
+            height: 100dvh;
             display: flex;
             flex-direction: column;
             background: var(--bg);
@@ -91,8 +91,8 @@
         }
         .top-screen.is-detail-open {
             height: auto;
-            min-height: calc(100vh - 44px);
-            min-height: calc(100dvh - 44px);
+            min-height: 100vh;
+            min-height: 100dvh;
             overflow: visible;
         }
 
@@ -100,9 +100,8 @@
         header {
             position: relative;
             width: 100%;
-            padding: 16px 24px;
+            padding: 18px 24px 8px;
             background: var(--bg);
-            border-bottom: 1px solid rgba(44, 58, 48, 0.12);
             flex-shrink: 0;
         }
         .header-inner {
@@ -442,8 +441,8 @@
         @media (max-width: 1080px) {
             .top-screen {
                 height: auto;
-                min-height: calc(100vh - 44px);
-                min-height: calc(100dvh - 44px);
+                min-height: 100vh;
+                min-height: 100dvh;
                 overflow: visible;
             }
         }
@@ -876,10 +875,10 @@
             <div class="ov-header">
                 <div class="ov-hero-left" id="ov-market-cap-trigger">
                     <div class="ov-eyebrow">
-                        <span>TOTAL MARKET VALUE &middot; <span id="ov-total-unit">CNY</span></span>
+                        <span>NET ASSETS</span>
                     </div>
                     <div class="ov-total-row">
-                        <span class="ov-total-value" id="market-cap-ticker">¥0.00</span>
+                        <span class="ov-total-value" id="market-cap-ticker">¥0</span>
                     </div>
                 </div>
                 <div class="ov-header-kpis" id="ov-chart-kpi-strip" aria-label="Portfolio performance metrics">
@@ -928,9 +927,9 @@
                 </button>
             </div>
             <div class="ov-detail-header">
-                <div class="ov-eyebrow"><span id="ov-detail-eyebrow">EQUITIES</span> &middot; <span id="ov-detail-unit">CNY</span></div>
+                <div class="ov-eyebrow"><span id="ov-detail-eyebrow">EQUITIES</span></div>
                 <div class="ov-total-row">
-                    <span class="ov-total-value font-mono" id="ov-detail-value">¥0.00</span>
+                    <span class="ov-total-value font-mono" id="ov-detail-value">¥0</span>
                 </div>
             </div>
             <div class="ov-table-wrap" id="ov-table-wrap">
@@ -944,10 +943,7 @@
 </section>
 </div>
 
-<!-- Footer -->
-<footer class="z50">
-    <span>&copy; <span id="footer-year">2026</span> <span class="accent">Roche Capital Group</span></span>
-</footer>
+
 
 
 <!-- Asset Traceability Slide-Over Drawer -->
@@ -969,12 +965,10 @@
     </div>
     <div class="ov-letter-tabs" id="ov-letter-tabs" role="tablist" aria-label="Partner Memorandum Sections">
         <button type="button" class="ov-letter-tab is-active" role="tab" data-letter-tab="letter" aria-selected="true">Letter</button>
-        <button type="button" class="ov-letter-tab" role="tab" data-letter-tab="governance" aria-selected="false">Governance &amp; Risk</button>
         <button type="button" class="ov-letter-tab" role="tab" data-letter-tab="ledger" aria-selected="false">Ledger</button>
     </div>
     <div class="ov-letter-body">
         <div class="ov-letter-panel" id="ov-letter-panel-letter"></div>
-        <div class="ov-letter-panel" id="ov-letter-panel-governance" hidden></div>
         <div class="ov-letter-panel" id="ov-letter-panel-ledger" hidden></div>
     </div>
 </aside>
@@ -1711,7 +1705,7 @@ function draw() {
     const maxHigh = Math.max(...visibleCandles.map(c => c.high));
     
     // Compute strictly equidistant financial price scale and ticks
-    const targetSteps = Math.max(3, Math.min(8, Math.floor(chartH / 85)));
+    const targetSteps = 2;
     const yScale = computeNiceScale(minLow, maxHigh, targetSteps);
     const yMin = yScale.yMin;
     const yMax = yScale.yMax;
@@ -1744,16 +1738,7 @@ function draw() {
         const y = Math.floor(margin.top + chartH - (val - yMin) / (yMax - yMin) * chartH) + 0.5;
         if (y < margin.top - 1 || y > baseY + 1) return;
         
-        ctx.strokeStyle = gridColor;
-        ctx.lineWidth = 1;
-        ctx.setLineDash([2, 4]);
-        ctx.beginPath();
-        ctx.moveTo(margin.left, y);
-        ctx.lineTo(width - margin.right, y);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        
-        // Suppress tick text when covered by the live price badge to prevent overlap
+        // Sparse anchor tick text only (no horizontal gridlines across the plot)
         if (Math.abs(y - yLive) >= badgeH * 1.55) {
             ctx.fillStyle = gridTextColor;
             ctx.fillText(formatAxisValue(val, yScale.step, false), axisCenterX, y);
@@ -1882,28 +1867,8 @@ function draw() {
         if (curvePts.length > 0) lastCurvePt = curvePts[curvePts.length - 1];
 
         if (curvePts.length > 1) {
-            const grad = ctx.createLinearGradient(0, margin.top, 0, baseY);
-            grad.addColorStop(0, 'rgba(62, 107, 78, 0.22)');
-            grad.addColorStop(0.75, 'rgba(154, 125, 63, 0.06)');
-            grad.addColorStop(1, 'rgba(44, 58, 48, 0.0)');
-
-            // Area fill
-            ctx.beginPath();
-            ctx.moveTo(curvePts[0].x, baseY);
-            ctx.lineTo(curvePts[0].x, curvePts[0].y);
-            for (let i = 1; i < curvePts.length - 1; i++) {
-                const midX = (curvePts[i].x + curvePts[i + 1].x) / 2;
-                const midY = (curvePts[i].y + curvePts[i + 1].y) / 2;
-                ctx.quadraticCurveTo(curvePts[i].x, curvePts[i].y, midX, midY);
-            }
             const lastPt = curvePts[curvePts.length - 1];
-            ctx.lineTo(lastPt.x, lastPt.y);
-            ctx.lineTo(lastPt.x, baseY);
-            ctx.closePath();
-            ctx.fillStyle = grad;
-            ctx.fill();
-
-            // Primary NAV curve stroke
+            // Pure ink NAV curve stroke (no area fill, no legend)
             ctx.beginPath();
             ctx.moveTo(curvePts[0].x, curvePts[0].y);
             for (let i = 1; i < curvePts.length - 1; i++) {
@@ -1917,27 +1882,6 @@ function draw() {
             ctx.lineJoin = 'round';
             ctx.lineCap = 'round';
             ctx.stroke();
-
-            // Minimalist single-series legend at top-left of curve plot
-            ctx.save();
-            const legX = margin.left + 8;
-            const legY = margin.top + 10;
-            ctx.font = '11px "Roboto", sans-serif';
-            ctx.textAlign = 'left';
-            ctx.textBaseline = 'middle';
-            ctx.strokeStyle = '#2c3a30';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(legX, legY);
-            ctx.lineTo(legX + 16, legY);
-            ctx.stroke();
-            ctx.fillStyle = 'rgba(44, 58, 48, 0.85)';
-            ctx.fillText('Unit NAV', legX + 22, legY);
-            ctx.fillStyle = 'rgba(111, 88, 38, 0.78)';
-            ctx.fillText('·  Base 1.00', legX + 74, legY);
-            ctx.restore();
-
-
         }
     }
     
@@ -1955,9 +1899,6 @@ function draw() {
     
     ctx.fillStyle = badgeBgColor;
     ctx.fillRect(width - margin.right + 2, yLive - badgeH / 2, badgeW, badgeH);
-    ctx.strokeStyle = goldColor;
-    ctx.lineWidth = 1;
-    ctx.strokeRect(width - margin.right + 2, yLive - badgeH / 2, badgeW, badgeH);
     
     ctx.fillStyle = badgeTextColor;
     ctx.font = '10px "Roboto", sans-serif';
@@ -2156,10 +2097,8 @@ function updateTicker() {
     currentPrice = Math.max(0.0001, getUnitNavAt(now));
     updateActiveCandle(now);
 
-    const fundFixed = fundValue.toFixed(2);
-    const [fundInt, fundDec] = fundFixed.split('.');
-    const formattedFundInt = fundInt.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-    const formattedMC = CURRENCY_SYMBOL + `${formattedFundInt}.${fundDec}`;
+    const fundRounded = Math.round(fundValue);
+    const formattedMC = CURRENCY_SYMBOL + fundRounded.toLocaleString('en-US');
 
     if (formattedMC !== lastMCFormatted) {
         if (mcTickerEl) mcTickerEl.textContent = formattedMC;
@@ -2210,8 +2149,6 @@ function frame() {
 requestAnimationFrame(frame);
 
 
-const footerYearEl = document.getElementById('footer-year');
-if (footerYearEl) footerYearEl.textContent = String(new Date().getFullYear());
 
 // ==========================================
 // 6. Portfolio Overview Section Engine
@@ -2225,6 +2162,7 @@ if (footerYearEl) footerYearEl.textContent = String(new Date().getFullYear());
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
     });
+    const fmtMoneyInt = (n) => CURRENCY_SYMBOL + Math.round(Number(n)).toLocaleString('en-US');
     // 1. Sync Currency Unit
     const totalUnitEl = document.getElementById('ov-total-unit');
     if (totalUnitEl) totalUnitEl.textContent = cfg.currency;
@@ -2273,14 +2211,10 @@ if (footerYearEl) footerYearEl.textContent = String(new Date().getFullYear());
         const hasLedgerData = rawRows.some(r => r.costBasis > 0 || r.buyCount > 0);
         const columns = hasLedgerData ? [
             { key: 'name', label: holdingsGroup.entityColLabel || 'Holding', isNum: false },
-            { key: 'ticker', label: 'Ticker', isNum: false },
-            { key: 'value', label: `Value (${cfg.currency})`, isNum: true },
-            { key: 'costBasis', label: `Cost (${cfg.currency})`, isNum: true },
-            { key: 'avgCost', label: 'Avg Cost', isNum: true },
-            { key: 'buyCount', label: 'Buys', isNum: true },
+            { key: 'value', label: 'Value', isNum: true },
+            { key: 'costBasis', label: 'Cost', isNum: true },
             { key: 'returnPct', label: 'Return', isNum: true },
-            { key: 'weightPct', label: holdingsGroup.weightColLabel || 'Weight', isNum: true },
-            { key: 'country', label: `Country (${distinctCountries})`, isNum: false }
+            { key: 'weightPct', label: holdingsGroup.weightColLabel || 'Weight', isNum: true }
         ] : [
             { key: 'name', label: holdingsGroup.entityColLabel || 'Holding', isNum: false },
             { key: 'value', label: `Value (${cfg.currency})`, isNum: true },
@@ -2337,14 +2271,10 @@ if (footerYearEl) footerYearEl.textContent = String(new Date().getFullYear());
                 return `
                     <tr${clickableCls}>
                         <td class="ov-td-name">${escapeHtml(row.name)}${hint}</td>
-                        <td class="font-mono" style="color:var(--ink-muted);font-size:12px;">${escapeHtml(row.ticker || '—')}</td>
-                        <td class="ov-td-val is-num font-mono">${fmtMoney(row.value)}</td>
-                        <td class="is-num font-mono">${row.costBasis > 0 ? fmtMoney(row.costBasis) : '&mdash;'}</td>
-                        <td class="is-num font-mono">${avgStr}</td>
-                        <td class="is-num font-mono">${row.buyCount > 0 ? row.buyCount : '&mdash;'}</td>
+                        <td class="ov-td-val is-num font-mono">${fmtMoneyInt(row.value)}</td>
+                        <td class="is-num font-mono">${row.costBasis > 0 ? fmtMoneyInt(row.costBasis) : '&mdash;'}</td>
                         <td class="is-num font-mono">${retStr}</td>
                         <td class="ov-td-weight is-num font-mono">${Number(row.weightPct).toFixed(2)}%</td>
-                        <td class="ov-td-country">${escapeHtml(row.country)}</td>
                     </tr>
                 `;
             }
@@ -2396,7 +2326,7 @@ if (footerYearEl) footerYearEl.textContent = String(new Date().getFullYear());
 
         const liveNow = typeof getTargetPriceAt === 'function' ? getTargetPriceAt(simNow()) : cfg.totalMarketValue;
         if (detailEyebrow) detailEyebrow.textContent = assetMeta.label;
-        if (detailValue) detailValue.textContent = fmtMoney(liveNow * assetMeta.sharePct / 100);
+        if (detailValue) detailValue.textContent = fmtMoneyInt(liveNow * assetMeta.sharePct / 100);
         if (detailUnit) detailUnit.textContent = cfg.currency;
 
         const topScreenEl = document.querySelector('.top-screen');
@@ -2424,7 +2354,7 @@ if (footerYearEl) footerYearEl.textContent = String(new Date().getFullYear());
     window.__syncLivePortfolioValues = function(liveTotal) {
         if (activeAssetId && detailValue) {
             const meta = (cfg.assetClasses || []).find(a => a.id === activeAssetId);
-            if (meta) detailValue.textContent = fmtMoney(liveTotal * meta.sharePct / 100);
+            if (meta) detailValue.textContent = fmtMoneyInt(liveTotal * meta.sharePct / 100);
         }
     };
 
@@ -2488,7 +2418,7 @@ if (footerYearEl) footerYearEl.textContent = String(new Date().getFullYear());
                 kpiIncPct.classList.toggle('is-pos', gainPct >= 0);
                 kpiIncPct.classList.toggle('is-neg', gainPct < 0);
             }
-            if (kpiIncAbs) kpiIncAbs.textContent = `${gainAbs >= 0 ? '+' : '-'}${fmtMoney(Math.abs(gainAbs))}`;
+            if (kpiIncAbs) kpiIncAbs.textContent = `${gainAbs >= 0 ? '+' : '-'}${fmtMoneyInt(Math.abs(gainAbs))}`;
 
             const cagrVal = getAnnualizedCagr();
             if (kpiCagrEl) kpiCagrEl.textContent = `${cagrVal >= 0 ? '+' : ''}${(cagrVal * 100).toFixed(2)}%`;
@@ -2791,7 +2721,7 @@ if (footerYearEl) footerYearEl.textContent = String(new Date().getFullYear());
     let activeLetterTab = 'letter';
 
     function setLetterTab(tabName, updateHash) {
-        activeLetterTab = (tabName === 'governance' || tabName === 'ledger') ? tabName : 'letter';
+        activeLetterTab = tabName === 'ledger' ? 'ledger' : 'letter';
         if (letterTabs) {
             letterTabs.querySelectorAll('.ov-letter-tab[data-letter-tab]').forEach(t => {
                 const active = t.getAttribute('data-letter-tab') === activeLetterTab;
@@ -2803,7 +2733,7 @@ if (footerYearEl) footerYearEl.textContent = String(new Date().getFullYear());
         if (letterPanelGov) letterPanelGov.hidden = (activeLetterTab !== 'governance');
         if (letterPanelLedger) letterPanelLedger.hidden = (activeLetterTab !== 'ledger');
         if (updateHash && letterDrawer && letterDrawer.classList.contains('open')) {
-            setRouteHash(activeLetterTab === 'governance' ? '#/letter/governance' : '#/letter');
+            setRouteHash(activeLetterTab === 'ledger' ? '#/letter/ledger' : '#/letter');
         }
     }
     if (letterTabs) {
@@ -2834,7 +2764,7 @@ if (footerYearEl) footerYearEl.textContent = String(new Date().getFullYear());
     if (letterBtn) {
         letterBtn.addEventListener('click', () => {
             openLetterDrawer();
-            setRouteHash(activeLetterTab === 'governance' ? '#/letter/governance' : '#/letter');
+            setRouteHash(activeLetterTab === 'ledger' ? '#/letter/ledger' : '#/letter');
         });
     }
     const handleCloseLetter = () => {
@@ -2862,9 +2792,9 @@ if (footerYearEl) footerYearEl.textContent = String(new Date().getFullYear());
                 if (activeAssetId !== raw || (detailView && detailView.hidden)) {
                     openAssetDetail(raw);
                     }
-            } else if (raw === 'letter' || raw === 'letter/governance') {
+            } else if (raw === 'letter' || raw === 'letter/ledger') {
                 if (detailView && !detailView.hidden) closeAssetDetail();
-                setLetterTab(raw === 'letter/governance' ? 'governance' : 'letter', false);
+                setLetterTab(raw === 'letter/ledger' ? 'ledger' : 'letter', false);
                 openLetterDrawer();
             } else {
                 closeLetterDrawer();
