@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roche Capital Group</title>
+    <meta name="description" content="Roche Capital Group — disciplined capital, compounding conviction.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Roche Capital Group">
+    <meta property="og:description" content="Disciplined capital. Compounding conviction.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Roche Capital Group">
+    <meta name="twitter:description" content="Disciplined capital. Compounding conviction.">
+
+    <!-- Embedded Ledger & Valuation Data (Single-File Self-Contained Edition) -->
+    <script>
+// =========================================================================
+// Roche Capital Group - Permanent Capital Ledger (USD, Append-Only)
+// =========================================================================
+
+// 1. Assets Catalog (Ticker, Name, Country, Sector, Asset Class)
+const ASSETS_CATALOG = `
+NVDA, NVIDIA (NVDA), United States, Semiconductors, Equities
+MSFT, Microsoft (MSFT), United States, Software, Equities
+GOOGL, Alphabet (GOOGL), United States, Internet, Equities
+TSM, TSMC (TSM), Taiwan, Foundry, Equities
+6861.T, Keyence (6861.T), Japan, Automation, Equities
+ASML, ASML Holding (ASML), Netherlands, Lithography, Equities
+`;
+
+// 2. Chronological Transactions Log (YYYYMMDD, Type, Ticker, Amount USD, Shares, Note)
+const TRANSACTIONS_LOG = `
+20260601, Deposit, CASH, 100000, , Initial permanent capital funding
+20260602, Buy, NVDA, 25000, 180, Initial position in NVIDIA
+20260603, Buy, MSFT, 25000, 58, Initial position in Microsoft
+20260604, Buy, GOOGL, 20000, 110, Initial position in Alphabet
+20260605, Buy, TSM, 15000, 95, Initial position in TSMC
+20260606, Buy, 6861.T, 15000, 34, Initial position in Keyence
+20270115, Deposit, CASH, 50000, , 2027 annual capital deployment
+20270120, Buy, ASML, 30000, 32, Initial position in ASML
+20270122, Buy, NVDA, 20000, 125, Added to NVIDIA
+20280115, Deposit, CASH, 50000, , 2028 annual capital deployment
+20280118, Buy, MSFT, 25000, 50, Added to Microsoft
+20280120, Buy, TSM, 25000, 130, Added to TSMC
+20290115, Deposit, CASH, 50000, , 2029 annual capital deployment
+20290122, Buy, GOOGL, 30000, 145, Added to Alphabet during pullback
+20290125, Buy, 6861.T, 20000, 42, Added to Keyence
+20300115, Deposit, CASH, 50000, , 2030 annual capital deployment
+20300310, Buy, ASML, 25000, 26, Opportunistic add to ASML
+20300312, Buy, NVDA, 25000, 140, Opportunistic add to NVIDIA
+20310115, Deposit, CASH, 75000, , 2031 annual capital deployment
+20310120, Buy, MSFT, 40000, 68, Added to Microsoft
+20310122, Buy, TSM, 35000, 150, Added to TSMC
+20320115, Deposit, CASH, 75000, , 2032 annual capital deployment
+20320119, Buy, GOOGL, 40000, 160, Added to Alphabet
+20320121, Buy, ASML, 35000, 28, Added to ASML
+20330115, Deposit, CASH, 75000, , 2033 annual capital deployment
+20330118, Buy, NVDA, 45000, 150, Added to NVIDIA
+20330120, Buy, 6861.T, 30000, 50, Added to Keyence
+20340115, Deposit, CASH, 75000, , 2034 annual capital deployment
+20340120, Buy, MSFT, 45000, 60, Added to Microsoft
+20340124, Buy, TSM, 30000, 105, Added to TSMC
+20350115, Deposit, CASH, 75000, , 2035 annual capital deployment
+20350118, Buy, ASML, 45000, 29, Added to ASML
+20350122, Buy, GOOGL, 30000, 95, Added to Alphabet
+20360115, Deposit, CASH, 75000, , 2036 annual capital deployment
+20360119, Buy, NVDA, 45000, 110, Added to NVIDIA
+20360121, Buy, 6861.T, 30000, 42, Added to Keyence
+20370115, Deposit, CASH, 75000, , 2037 annual capital deployment
+20370410, Buy, TSM, 45000, 135, Added to TSMC during market correction
+20370412, Buy, MSFT, 30000, 38, Added to Microsoft
+20380115, Deposit, CASH, 75000, , 2038 annual capital deployment
+20380120, Buy, GOOGL, 45000, 130, Added to Alphabet
+20380122, Buy, ASML, 30000, 18, Added to ASML
+20390115, Deposit, CASH, 75000, , 2039 annual capital deployment
+20390118, Buy, NVDA, 45000, 85, Added to NVIDIA
+20390120, Buy, 6861.T, 30000, 35, Added to Keyence
+20400115, Deposit, CASH, 75000, , 2040 annual capital deployment
+20400119, Buy, MSFT, 45000, 44, Added to Microsoft
+20400122, Buy, TSM, 30000, 72, Added to TSMC
+20410115, Deposit, CASH, 100000, , 2041 annual capital deployment
+20410120, Buy, ASML, 55000, 24, Added to ASML
+20410122, Buy, GOOGL, 45000, 92, Added to Alphabet
+20420115, Deposit, CASH, 100000, , 2042 annual capital deployment
+20420118, Buy, NVDA, 60000, 82, Added to NVIDIA
+20420120, Buy, 6861.T, 40000, 36, Added to Keyence
+20430115, Deposit, CASH, 100000, , 2043 annual capital deployment
+20430512, Buy, MSFT, 60000, 52, Added to Microsoft during drawdown
+20430514, Buy, TSM, 40000, 84, Added to TSMC during drawdown
+20440115, Deposit, CASH, 100000, , 2044 annual capital deployment
+20440119, Buy, GOOGL, 55000, 100, Added to Alphabet
+20440122, Buy, ASML, 45000, 18, Added to ASML
+20450115, Deposit, CASH, 100000, , 2045 annual capital deployment
+20450118, Buy, NVDA, 60000, 62, Added to NVIDIA
+20450120, Buy, 6861.T, 40000, 28, Added to Keyence
+20460115, Deposit, CASH, 100000, , 2046 annual capital deployment
+20460119, Buy, MSFT, 60000, 38, Added to Microsoft
+20460122, Buy, TSM, 40000, 60, Added to TSMC
+20470115, Deposit, CASH, 100000, , 2047 annual capital deployment
+20470118, Buy, ASML, 55000, 16, Added to ASML
+20470121, Buy, GOOGL, 45000, 58, Added to Alphabet
+20480115, Deposit, CASH, 100000, , 2048 annual capital deployment
+20480119, Buy, NVDA, 60000, 46, Added to NVIDIA
+20480122, Buy, 6861.T, 40000, 22, Added to Keyence
+20490115, Deposit, CASH, 100000, , 2049 annual capital deployment
+20490118, Buy, MSFT, 60000, 30, Added to Microsoft
+20490120, Buy, TSM, 40000, 48, Added to TSMC
+20500115, Deposit, CASH, 100000, , 2050 annual capital deployment
+20500118, Buy, ASML, 55000, 12, Added to ASML
+20500120, Buy, GOOGL, 45000, 42, Added to Alphabet
+`;
+
+// =========================================================================
+// Roche Capital Group - Valuation & Target History (Base Currency: USD)
+// =========================================================================
+
+const PORTFOLIO_CURRENCY = 'USD';
+
+// Preview clock anchored at Nov 30, 2050 to visualize the 2026-2050 compounding horizon
+const __PREVIEW_LOAD_TS = Date.now();
+function simNow() {
+    return new Date(2050, 10, 30, 14, 0, 0).getTime() + (Date.now() - __PREVIEW_LOAD_TS);
+}
+
+// 1. Net Asset Value History (YYYYMMDD, Total Assets USD, Period Deposit USD)
+const NAV_HISTORY = `
+20260601, 100000, 100000
+20261231, 108600, 0
+20271231, 182500, 50000
+20281231, 268400, 50000
+20291231, 286200, 50000
+20301231, 392800, 50000
+20311231, 541600, 75000
+20321231, 718400, 75000
+20331231, 912500, 75000
+20341231, 1148000, 75000
+20351231, 1426000, 75000
+20361231, 1742000, 75000
+20371231, 1618000, 75000
+20381231, 2015000, 75000
+20391231, 2498000, 75000
+20401231, 3085000, 75000
+20411231, 3782000, 100000
+20421231, 4564000, 100000
+20431231, 4192000, 100000
+20441231, 5148000, 100000
+20451231, 6320000, 100000
+20461231, 7695000, 100000
+20471231, 9340000, 100000
+20481231, 11280000, 100000
+20491231, 13620000, 100000
+20501130, 16240000, 100000
+`;
+
+// Auto-project 20% annualized return over the next 365 days from the latest entry
+const ANNUAL_GROWTH_RATE = 0.20;
+
+// 2. Latest Position Valuations (Ticker, Market Value USD) -> sums to $16,240,000
+const LATEST_VALUATION = `
+NVDA, 4380000
+MSFT, 3420000
+GOOGL, 2760000
+TSM, 2340000
+ASML, 1920000
+6861.T, 1420000
+`;
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Roboto:wght@300;400;500;700&display=swap');
+
+        :root {
+            --bg: #f5f3ee;
+            --ink: #211f1a;
+            --ink-muted: rgba(33, 31, 26, 0.52);
+            --gold: #9a7d3f;
+            --gold-text: #6f5826;
+            --deep: #2c3a30;
+            --deep-light: #3e5343;
+            --deep-muted: rgba(44, 58, 48, 0.62);
+            --pos: #345c42;
+            --neg: #9c3b2e;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            min-height: 100%;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: 'Roboto', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+        }
+
+        .font-display { font-family: 'Newsreader', Georgia, serif; }
+        .font-mono {
+            font-family: 'Roboto', sans-serif;
+            font-variant-numeric: tabular-nums;
+            font-feature-settings: 'tnum' 1;
+        }
+        [hidden] { display: none !important; }
+
+        /* ===== Viewport Shell & Masthead ===== */
+        .top-screen {
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .top-screen.is-detail-open {
+            height: auto;
+            min-height: 100dvh;
+            overflow: visible;
+        }
+
+        header {
+            padding: 22px 48px 18px;
+            border-bottom: 1px solid rgba(44, 58, 48, 0.08);
+            flex-shrink: 0;
+        }
+        .header-inner,
+        .ov-container {
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .brand {
+            font-size: 24px;
+            font-weight: 500;
+            letter-spacing: -0.01em;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .header-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 24px;
+        }
+        .header-action-btn {
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid transparent;
+            padding: 2px 0;
+            font: 500 10px 'Roboto', sans-serif;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--deep-light);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: color 0.18s ease, border-color 0.18s ease;
+        }
+        .header-action-btn:hover,
+        .header-action-btn.is-active {
+            color: var(--gold-text);
+            border-bottom-color: var(--gold);
+        }
+
+        /* ===== Main Portfolio Section ===== */
+        .portfolio-section {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            padding: clamp(22px, 3vh, 38px) 48px clamp(16px, 2.4vh, 28px);
+        }
+        .ov-container,
+        #ov-overview-view {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Overview Header & KPIs */
+        .ov-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px 36px;
+            padding-bottom: clamp(16px, 2.4vh, 28px);
+            border-bottom: 1px solid rgba(44, 58, 48, 0.18);
+            flex-shrink: 0;
+        }
+        .ov-eyebrow {
+            font-size: 10.5px;
+            font-weight: 500;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--deep-muted);
+            margin-bottom: 10px;
+        }
+        .ov-total-value {
+            font-family: 'Newsreader', Georgia, serif;
+            font-size: clamp(34px, 4.2vw, 62px);
+            font-weight: 400;
+            line-height: 1;
+            letter-spacing: -0.025em;
+            font-variant-numeric: lining-nums tabular-nums;
+            font-feature-settings: 'lnum' 1, 'tnum' 1;
+        }
+        .ov-header-kpis {
+            display: inline-flex;
+            align-items: flex-end;
+            padding-bottom: 4px;
+        }
+        .ov-kpi-cell {
+            padding: 0 24px;
+            border-right: 1px solid rgba(44, 58, 48, 0.14);
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .ov-kpi-cell:first-child { padding-left: 0; }
+        .ov-kpi-cell:last-child { border-right: none; padding-right: 0; }
+        .ov-kpi-k {
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--deep-muted);
+            white-space: nowrap;
+        }
+        .ov-kpi-v-row {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            white-space: nowrap;
+        }
+        .ov-kpi-v {
+            font-family: 'Newsreader', Georgia, serif;
+            font-size: 22px;
+            font-weight: 500;
+            line-height: 1.1;
+            letter-spacing: -0.015em;
+            font-variant-numeric: lining-nums tabular-nums;
+            font-feature-settings: 'lnum' 1, 'tnum' 1;
+        }
+        .ov-kpi-v.is-pos, .ov-ret-pos { color: var(--pos); font-weight: 500; }
+        .ov-kpi-v.is-neg, .ov-ret-neg { color: var(--neg); font-weight: 500; }
+
+        /* Chart Container */
+        .ov-chart-wrap {
+            position: relative;
+            flex: 1;
+            min-height: 0;
+            margin-top: clamp(14px, 2.2vh, 26px);
+        }
+
+        #chart-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+        }
+
+        /* ===== Equities Drill-Down Table ===== */
+        .ov-table-wrap { border-top: 1px solid var(--deep); }
+        .ov-holdings-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        .ov-holdings-table th {
+            padding: 14px;
+            border-bottom: 1px solid rgba(44, 58, 48, 0.22);
+            font-size: 10.5px;
+            font-weight: 500;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--deep-muted);
+            white-space: nowrap;
+        }
+        .ov-holdings-table th:first-child,
+        .ov-holdings-table td:first-child { padding-left: 0; }
+        .ov-holdings-table th:last-child,
+        .ov-holdings-table td:last-child { padding-right: 0; }
+        .is-num { text-align: right; }
+        .ov-th-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: transparent;
+            border: none;
+            padding: 2px 0;
+            font: inherit;
+            letter-spacing: inherit;
+            text-transform: inherit;
+            color: inherit;
+            cursor: pointer;
+        }
+        .ov-holdings-table th.is-num .ov-th-btn { flex-direction: row-reverse; }
+        .ov-th-btn:hover { color: var(--ink); }
+        .ov-th-btn.is-sorted { color: var(--gold-text); font-weight: 600; }
+        .ov-sort-icon {
+            display: inline-flex;
+            flex-direction: column;
+            gap: 1.5px;
+            opacity: 0.45;
+        }
+        .ov-th-btn:hover .ov-sort-icon,
+        .ov-th-btn.is-sorted .ov-sort-icon { opacity: 1; }
+        .ov-sort-icon svg { width: 8px; height: 5px; display: block; }
+        .ov-sort-up, .ov-sort-down { opacity: 0.35; }
+        .ov-th-btn.is-sorted[data-dir="asc"] .ov-sort-up,
+        .ov-th-btn.is-sorted[data-dir="desc"] .ov-sort-down {
+            opacity: 1;
+            color: var(--gold-text);
+        }
+        .ov-holdings-table tbody tr {
+            border-bottom: 1px solid rgba(44, 58, 48, 0.09);
+            transition: background 0.15s ease;
+        }
+        .ov-holdings-table tbody tr.is-clickable { cursor: pointer; }
+        .ov-holdings-table tbody tr.is-clickable:hover { background: rgba(44, 58, 48, 0.045); }
+        .ov-holdings-table td { padding: 17px 14px; font-size: 13.5px; vertical-align: middle; }
+        .ov-td-weight { color: var(--gold-text); font-weight: 500; }
+        .ov-trace-hint { font-size: 11px; color: var(--ink-muted); margin-left: 6px; opacity: 0.7; }
+
+        /* ===== Slide-Over Drawers (Partner Letter & Position Traceability) ===== */
+        .ov-drawer-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(33, 31, 26, 0.34);
+            z-index: 90;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+        .ov-drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+        .ov-letter-drawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: min(540px, 100vw);
+            background: #faf8f4;
+            border-left: 1px solid rgba(44, 58, 48, 0.2);
+            box-shadow: -20px 0 48px rgba(33, 31, 26, 0.12);
+            z-index: 100;
+            transform: translateX(100%);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+        }
+        .ov-letter-drawer.open { transform: translateX(0); }
+        .ov-letter-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 32px;
+            border-bottom: 1px solid rgba(44, 58, 48, 0.12);
+            flex-shrink: 0;
+        }
+        .ov-letter-head.is-end { justify-content: flex-end; }
+        .ov-letter-close {
+            background: transparent;
+            border: 1px solid rgba(44, 58, 48, 0.2);
+            width: 28px;
+            height: 28px;
+            font-size: 16px;
+            color: var(--deep);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .ov-letter-close:hover { border-color: var(--gold); color: var(--gold-text); }
+        .ov-letter-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 32px 36px 44px;
+        }
+        .ov-letter-date {
+            font-size: 11px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--deep-muted);
+            margin-bottom: 10px;
+        }
+        .ov-letter-title {
+            font-size: 28px;
+            font-weight: 500;
+            line-height: 1.2;
+            margin: 0 0 22px;
+        }
+        .ov-letter-body p {
+            font-size: 14px;
+            line-height: 1.8;
+            color: #312f2a;
+            margin: 0 0 16px;
+        }
+        .ov-letter-quote {
+            border-left: 2px solid var(--gold);
+            padding: 4px 0 4px 16px;
+            margin: 22px 0;
+            font: italic 16.5px/1.6 'Newsreader', Georgia, serif;
+            color: var(--deep);
+        }
+        .ov-letter-pillars {
+            border-top: 1px solid rgba(44, 58, 48, 0.14);
+            border-bottom: 1px solid rgba(44, 58, 48, 0.14);
+            padding: 16px 0;
+            margin: 22px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .ov-letter-pillar { font-size: 13px; line-height: 1.6; color: var(--deep); }
+        .ov-letter-pillar strong { color: var(--ink); font-weight: 600; }
+        .ov-letter-sign { margin-top: 26px; font: 17px 'Newsreader', Georgia, serif; }
+        .ov-letter-sign span {
+            display: block;
+            font: 10.5px 'Roboto', sans-serif;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--deep-muted);
+            margin-top: 4px;
+        }
+        .ov-gov-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px 20px;
+            margin: 18px 0 20px;
+            padding: 16px 0;
+            border-top: 1px solid rgba(44, 58, 48, 0.14);
+            border-bottom: 1px solid rgba(44, 58, 48, 0.14);
+        }
+        .ov-gov-item { display: flex; flex-direction: column; gap: 4px; }
+        .ov-gov-k {
+            font-size: 9.5px;
+            font-weight: 500;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--deep-muted);
+        }
+        .ov-gov-v { font-size: 15px; font-weight: 500; }
+        .ov-gov-note { font-size: 11px; color: var(--gold-text); }
+        .ov-ledger-h3 {
+            font-size: 11px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--ink-muted);
+            margin: 16px 0 6px;
+        }
+        .ov-ledger-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            margin-bottom: 16px;
+        }
+        .ov-ledger-table th,
+        .ov-ledger-table td {
+            padding: 8px 6px;
+            border-bottom: 1px solid rgba(44, 58, 48, 0.1);
+            text-align: left;
+            vertical-align: top;
+        }
+        .ov-ledger-table th {
+            font-size: 10px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--ink-muted);
+        }
+        .ov-ledger-table .is-num { text-align: right; }
+        .ov-tx-badge {
+            display: inline-block;
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-size: 10px;
+            letter-spacing: 0.04em;
+            background: rgba(44, 58, 48, 0.08);
+        }
+        .ov-tx-badge.is-buy { background: rgba(62, 107, 78, 0.14); color: #2d533b; }
+        .ov-tx-badge.is-deposit { background: rgba(140, 122, 75, 0.16); color: #68572d; }
+        .ov-tx-badge.is-sell { background: rgba(166, 66, 52, 0.14); color: #8c3125; }
+
+        /* ===== Responsive (Tablet <= 900px, Mobile <= 600px) ===== */
+        @media (max-width: 900px) {
+            .top-screen { height: auto; min-height: 100dvh; overflow: visible; }
+            header { padding: 16px 24px 14px; }
+            .portfolio-section { padding: 24px 24px 44px; }
+            .ov-chart-wrap { min-height: 360px; }
+            .ov-header-kpis {
+                width: 100%;
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                padding-top: 14px;
+                padding-bottom: 0;
+                border-top: 1px solid rgba(44, 58, 48, 0.1);
+            }
+            .ov-kpi-cell { padding: 0 12px; }
+            .ov-kpi-v { font-size: 18px; }
+            .ov-kpi-v-row { flex-wrap: wrap; gap: 3px 6px; }
+        }
+        @media (max-width: 600px) {
+            header { padding: 14px 16px 12px; }
+            .brand { font-size: 18px; }
+            .portfolio-section { padding: 22px 16px 40px; }
+            .ov-kpi-cell { padding: 0 8px; }
+            .ov-kpi-k { font-size: 9px; letter-spacing: 0.1em; }
+            .ov-kpi-v { font-size: 16px; }
+            .ov-letter-head { padding: 14px 20px; }
+            .ov-letter-body { padding: 24px 20px 36px; }
+            .ov-holdings-table thead { display: none; }
+            .ov-holdings-table tbody tr {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) auto;
+                gap: 4px 12px;
+                padding: 12px 0;
+            }
+            .ov-holdings-table td { padding: 0; font-size: 13px; }
+            .ov-holdings-table td:first-child { font-weight: 600; }
+        }
+    </style>
+</head>
+<body>
+<div class="top-screen">
+    <header>
+        <div class="header-inner">
+            <div class="brand font-display" id="ov-brand-home" title="Return to Portfolio Overview">Roche Capital Group</div>
+            <div class="header-right">
+                <button type="button" class="header-action-btn" id="ov-equities-btn" aria-label="View Equities holdings">Equities</button>
+                <button type="button" class="header-action-btn" id="ov-letter-btn" aria-haspopup="dialog" aria-controls="ov-letter-drawer">Partner Letter</button>
+            </div>
+        </div>
+    </header>
+
+    <section class="portfolio-section" aria-label="Portfolio Overview">
+        <div class="ov-container">
+            <div id="ov-overview-view">
+                <div class="ov-header">
+                    <div>
+                        <div class="ov-eyebrow">NET ASSETS</div>
+                        <span class="ov-total-value" id="market-cap-ticker">$0</span>
+                    </div>
+                    <div class="ov-header-kpis" aria-label="Portfolio performance metrics">
+                        <div class="ov-kpi-cell">
+                            <span class="ov-kpi-k">Inception</span>
+                            <div class="ov-kpi-v-row">
+                                <span class="ov-kpi-v is-pos" id="ov-kpi-inception-pct">+0.00%</span>
+                            </div>
+                        </div>
+                        <div class="ov-kpi-cell">
+                            <span class="ov-kpi-k">Annualized</span>
+                            <div class="ov-kpi-v-row">
+                                <span class="ov-kpi-v" id="ov-kpi-cagr">+0.00%</span>
+                            </div>
+                        </div>
+                        <div class="ov-kpi-cell">
+                            <span class="ov-kpi-k">Max Drawdown</span>
+                            <div class="ov-kpi-v-row">
+                                <span class="ov-kpi-v is-neg" id="ov-kpi-mdd">-0.00%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ov-chart-wrap" id="chart-stage">
+                    <canvas id="chart-canvas" role="img" aria-label="Roche Capital Group Unit NAV performance chart"></canvas>
+                </div>
+            </div>
+
+            <div id="ov-detail-view" hidden>
+                <div class="ov-table-wrap">
+                    <table class="ov-holdings-table">
+                        <thead id="ov-holdings-thead"></thead>
+                        <tbody id="ov-holdings-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Position Traceability Drawer -->
+<div class="ov-drawer-backdrop" id="ov-trace-backdrop"></div>
+<aside class="ov-letter-drawer" id="ov-trace-drawer" role="dialog" aria-modal="true" aria-labelledby="ov-trace-title" aria-hidden="true">
+    <div class="ov-letter-head is-end">
+        <button type="button" class="ov-letter-close" id="ov-trace-close" aria-label="Close position traceability">&times;</button>
+    </div>
+    <div class="ov-letter-body" id="ov-trace-body"></div>
+</aside>
+
+<!-- Partner Letter Drawer -->
+<div class="ov-drawer-backdrop" id="ov-letter-backdrop"></div>
+<aside class="ov-letter-drawer" id="ov-letter-drawer" role="dialog" aria-modal="true" aria-labelledby="ov-letter-title" aria-hidden="true">
+    <div class="ov-letter-head is-end">
+        <button type="button" class="ov-letter-close" id="ov-letter-close" aria-label="Close partner letter">&times;</button>
+    </div>
+    <div class="ov-letter-body">
+            <div class="ov-letter-date">2050 Annual Letter</div>
+            <h2 class="ov-letter-title font-display" id="ov-letter-title">Compounding Permanent Capital.</h2>
+            <p>Dear Partners,</p>
+            <p>Roche Capital Group operates on a simple permanent-capital discipline: channel monthly surplus cash flow into irreplaceable productive businesses and hold through cycles without forced selling.</p>
+            <blockquote class="ov-letter-quote">&ldquo;Volatility is not the enemy of permanent capital; permanent impairment is. Our discipline is measured in decades, audited every second.&rdquo;</blockquote>
+            <div class="ov-letter-pillars">
+                <div class="ov-letter-pillar"><strong>I. Monthly Capital Deployment</strong> &mdash; Monthly surplus cash is transferred into the brokerage account and deployed into high-conviction productive assets.</div>
+                <div class="ov-letter-pillar"><strong>II. Buy-and-Hold Compounding</strong> &mdash; Positions are underwritten for multi-year ownership, minimizing turnover, friction, and emotional trading.</div>
+                <div class="ov-letter-pillar"><strong>III. Cash-Flow &amp; Return Separation</strong> &mdash; New monthly principal is separated from market appreciation so true compounding skill remains transparent.</div>
+            </div>
+            <div class="ov-letter-sign">Managing Partners<span>Roche Capital Group &middot; Investment Committee</span></div>
+    </div>
+</aside>
+
+<script>
+(() => {
+    const CURRENCY = typeof PORTFOLIO_CURRENCY !== 'undefined' && PORTFOLIO_CURRENCY ? PORTFOLIO_CURRENCY : 'USD';
+    const SYM = (CURRENCY === 'CNY' || CURRENCY === 'JPY') ? '¥' : '$';
+    const nowTs = () => (typeof simNow === 'function' ? simNow() : Date.now());
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const fmtMoney = (n, dec = 0) => SYM + Number(n).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    const fmtSignedPct = (pct) => `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%`;
+
+    // ===== 1. Data Parsing & Portfolio Accounting =====
+    const parseLines = (raw) => String(raw || '').trim().split('\n')
+        .map(l => l.trim())
+        .filter(l => l && !l.startsWith('#') && !l.startsWith('//'));
+
+    const FULL_DATA = parseLines(typeof NAV_HISTORY !== 'undefined' ? NAV_HISTORY : '')
+        .map(line => {
+            const p = line.split(',').map(s => s.trim());
+            const d = p[0].replace(/[-/]/g, '');
+            const year = +d.slice(0, 4), month = +d.slice(4, 6) - 1, day = +d.slice(6, 8);
+            const value = parseFloat(p[1]) || 0;
+            const deposit = parseFloat(p[2]) || 0;
+            return { year, value, deposit, ts: new Date(year, month, day).getTime() };
+        })
+        .filter(d => !isNaN(d.ts) && d.value > 0)
+        .sort((a, b) => a.ts - b.ts);
+
+    // Modified Dietz Unit NAV knots (deposit-adjusted)
+    const UNIT_NAV_KNOTS = (() => {
+        if (!FULL_DATA.length) return [];
+        const knots = [{ ts: FULL_DATA[0].ts, nav: 1.0 }];
+        let nav = 1.0;
+        for (let i = 0; i < FULL_DATA.length - 1; i++) {
+            const v0 = FULL_DATA[i].value, v1 = FULL_DATA[i + 1].value, dep = FULL_DATA[i + 1].deposit;
+            const denom = v0 + 0.5 * dep;
+            const r = denom > 0 ? (v1 - v0 - dep) / denom : 0;
+            nav = Math.max(0.0001, nav * (1 + r));
+            knots.push({ ts: FULL_DATA[i + 1].ts, nav });
+        }
+        return knots;
+    })();
+
+    const PROJECTION_RATE = typeof ANNUAL_GROWTH_RATE === 'number' ? ANNUAL_GROWTH_RATE : 0.20;
+    const YEAR_MS = 365 * 86400000;
+
+    const interp = (arr, key, ts) => {
+        if (!arr.length) return 0;
+        if (ts <= arr[0].ts) return arr[0][key];
+        const last = arr[arr.length - 1];
+        if (ts > last.ts) {
+            const dt = Math.min(ts - last.ts, YEAR_MS);
+            return last[key] * (1 + PROJECTION_RATE * (dt / YEAR_MS));
+        }
+        for (let i = 0; i < arr.length - 1; i++) {
+            const a = arr[i], b = arr[i + 1];
+            if (ts >= a.ts && ts < b.ts) {
+                return a[key] + ((ts - a.ts) / (b.ts - a.ts)) * (b[key] - a[key]);
+            }
+        }
+        return last[key];
+    };
+
+    const getValueAt = (ts) => interp(FULL_DATA, 'value', ts);
+    const getUnitNavAt = (ts) => Math.max(0.0001, interp(UNIT_NAV_KNOTS, 'nav', ts) || 1);
+    const getTwr = (t0, t1) => (t1 > t0 ? getUnitNavAt(t1) / getUnitNavAt(t0) - 1 : 0);
+
+    const CATALOG = Object.fromEntries(parseLines(typeof ASSETS_CATALOG !== 'undefined' ? ASSETS_CATALOG : '').map(line => {
+        const [ticker, name, country, sector] = line.split(',').map(s => s.trim());
+        return [ticker.toUpperCase(), { ticker: ticker.toUpperCase(), name: name || ticker, country: country || 'United States', sector: sector || '—' }];
+    }));
+
+    const TRANSACTIONS = parseLines(typeof TRANSACTIONS_LOG !== 'undefined' ? TRANSACTIONS_LOG : '')
+        .map(line => {
+            const p = line.split(',').map(s => s.trim());
+            const rawDate = (p[0] || '').replace(/[-/]/g, '');
+            const date = rawDate.length === 8 ? `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}` : rawDate;
+            const rawType = p[1] || 'Buy';
+            return {
+                rawDate, date, rawType,
+                type: rawType.toLowerCase(),
+                ticker: (p[2] || 'CASH').toUpperCase(),
+                amount: parseFloat(p[3]) || 0,
+                shares: parseFloat(p[4]) || 0
+            };
+        })
+        .filter(t => t.rawDate.length >= 6)
+        .sort((a, b) => a.rawDate.localeCompare(b.rawDate));
+
+    const LEDGERS = {};
+    for (const tx of TRANSACTIONS) {
+        if (tx.type === 'deposit' || tx.ticker === 'CASH') continue;
+        const p = LEDGERS[tx.ticker] || (LEDGERS[tx.ticker] = { cost: 0, shares: 0, buys: 0, firstDate: null, txs: [] });
+        p.txs.push(tx);
+        if (tx.type === 'buy') {
+            p.cost += tx.amount;
+            p.shares += tx.shares;
+            p.buys++;
+            if (!p.firstDate) p.firstDate = tx.date;
+        } else if (tx.type === 'sell') {
+            p.cost = p.shares > 0 && tx.shares > 0 ? p.cost * Math.max(0, 1 - tx.shares / p.shares) : Math.max(0, p.cost - tx.amount);
+            p.shares = Math.max(0, p.shares - tx.shares);
+        }
+    }
+
+    const HOLDINGS = (() => {
+        const rows = parseLines(typeof LATEST_VALUATION !== 'undefined' ? LATEST_VALUATION : '').map(line => {
+            const [tk, val] = line.split(',').map(s => s.trim());
+            const ticker = tk.toUpperCase();
+            const value = parseFloat(val) || 0;
+            const meta = CATALOG[ticker] || { ticker, name: ticker, country: 'United States', sector: '—' };
+            const led = LEDGERS[ticker] || { cost: 0, shares: 0, buys: 0, firstDate: null, txs: [] };
+            const pnl = led.cost > 0 ? value - led.cost : 0;
+            return {
+                ticker, name: meta.name, sector: meta.sector, country: meta.country, value,
+                costBasis: led.cost, shares: led.shares,
+                avgCost: led.shares > 0 ? led.cost / led.shares : null,
+                buyCount: led.buys, firstBuyDate: led.firstDate,
+                pnl, returnPct: led.cost > 0 ? (pnl / led.cost) * 100 : null,
+                txs: led.txs
+            };
+        }).filter(h => h.value > 0);
+        const total = rows.reduce((s, r) => s + r.value, 0) || 1;
+        rows.forEach(r => { r.weightPct = (r.value / total) * 100; });
+        return rows;
+    })();
+
+    // ===== 2. Real-Data Unit NAV Chart Engine =====
+    const canvas = $('chart-canvas');
+    const ctx = canvas.getContext('2d');
+    const stageEl = $('chart-stage');
+    const COLORS = {
+        bg: '#f5f3ee', ink: '#2c3a30', gold: '#9a7d3f',
+        axisText: 'rgba(111, 88, 38, 0.85)', timeText: '#3e5343',
+        grid: 'rgba(44, 58, 48, 0.06)', baseLine: 'rgba(44, 58, 48, 0.16)',
+        crosshair: 'rgba(33, 31, 26, 0.16)', liveLine: 'rgba(154, 125, 63, 0.45)',
+        badgeBg: '#2c3a30', badgeText: '#f5f3ee'
+    };
+
+    let width = 0, height = 0, margin = { left: 8, right: 80, top: 24, bottom: 42 };
+    let mouseX = -1, mouseY = -1;
+
+    function getChartPoints(now) {
+        if (!UNIT_NAV_KNOTS.length) return [];
+        const pts = UNIT_NAV_KNOTS.filter(k => k.ts <= now).map(k => ({ ts: k.ts, nav: k.nav }));
+        const liveNav = getUnitNavAt(now);
+        if (!pts.length || now > pts[pts.length - 1].ts) pts.push({ ts: now, nav: liveNav });
+        else pts[pts.length - 1].nav = liveNav;
+        return pts;
+    }
+
+    function computeYScale(minVal, maxVal) {
+        const useLog = (maxVal / Math.max(0.0001, minVal)) >= 1.8;
+        if (useLog) {
+            const minLog = Math.log(Math.max(0.0001, Math.min(1, minVal)));
+            const maxLog = Math.log(Math.max(0.0002, maxVal * 1.14));
+            const minV = Math.exp(minLog), maxV = Math.exp(maxLog);
+            const pick = (mults) => {
+                const out = [];
+                for (let e = -2; e <= 4; e++) for (const m of mults) {
+                    const v = m * Math.pow(10, e);
+                    if (v >= minV * 0.999 && v <= maxV * 1.001) out.push(v);
+                }
+                return out;
+            };
+            const t13 = pick([1, 3]);
+            const ticks = (t13.length >= 3 && t13.length <= 5) ? t13 : pick([1, 2, 5]);
+            return { useLog: true, minLog, maxLog, ticks: ticks.length ? ticks : [minV, maxV] };
+        }
+        const span = (maxVal - minVal) || (minVal * 0.02) || 1;
+        const rawMax = maxVal + span * 0.16;
+        const rough = (rawMax - minVal) / 3;
+        const exp = Math.floor(Math.log10(rough));
+        const f = rough / Math.pow(10, exp);
+        const step = (f <= 1.4 ? 1 : f <= 3.2 ? 2 : f <= 7 ? 5 : 10) * Math.pow(10, exp);
+        const yMax = Math.ceil(rawMax / step) * step;
+        const ticks = [minVal];
+        for (let v = Math.ceil(minVal / step) * step; v <= yMax + step * 1e-6; v += step) {
+            if ((v - minVal) / (yMax - minVal) > 0.09) ticks.push(v);
+        }
+        return { useLog: false, yMin: minVal, yMax, ticks };
+    }
+
+    function traceSmoothPath(pts) {
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length - 1; i++) {
+            const mx = (pts[i].x + pts[i + 1].x) / 2;
+            const my = (pts[i].y + pts[i + 1].y) / 2;
+            ctx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+        }
+        ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+    }
+
+    function drawChart() {
+        if (!width || !height || $('ov-overview-view').hidden) return;
+        ctx.clearRect(0, 0, width, height);
+        const now = nowTs();
+        const rawPts = getChartPoints(now);
+        if (rawPts.length < 2) return;
+
+        const t0 = rawPts[0].ts, t1 = rawPts[rawPts.length - 1].ts;
+        const tSpan = Math.max(1, t1 - t0);
+        const chartW = Math.max(100, width - margin.left - margin.right);
+        const chartH = Math.max(60, height - margin.top - margin.bottom);
+        const plotW = Math.max(80, chartW - (width < 768 ? 10 : 16));
+        const baseY = margin.top + chartH;
+
+        const minNav = Math.min(...rawPts.map(p => p.nav));
+        const maxNav = Math.max(...rawPts.map(p => p.nav));
+        const scale = computeYScale(minNav, maxNav);
+
+        const xOf = (ts) => margin.left + ((ts - t0) / tSpan) * plotW;
+        const yOf = (v) => scale.useLog
+            ? margin.top + chartH - (Math.log(Math.max(0.0001, v)) - scale.minLog) / (scale.maxLog - scale.minLog) * chartH
+            : margin.top + chartH - (v - scale.yMin) / (scale.yMax - scale.yMin) * chartH;
+        const valOfY = (y) => {
+            const frac = (margin.top + chartH - y) / chartH;
+            return scale.useLog ? Math.exp(scale.minLog + frac * (scale.maxLog - scale.minLog)) : scale.yMin + frac * (scale.yMax - scale.yMin);
+        };
+
+        const liveNav = rawPts[rawPts.length - 1].nav;
+        const yLive = yOf(liveNav);
+        const liveText = liveNav.toFixed(2);
+        ctx.font = '11px "Roboto", sans-serif';
+        const badgeW = Math.min(margin.right - 6, Math.max(58, Math.ceil(ctx.measureText(liveText).width + 14)));
+        const badgeH = 18;
+        const axisCX = width - margin.right + 2 + badgeW / 2;
+
+        // 1. Subtle horizontal hairlines & Y-axis anchor ticks
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (const v of scale.ticks) {
+            const y = Math.floor(yOf(v)) + 0.5;
+            if (y < margin.top - 1 || y > baseY + 1) continue;
+            if (Math.abs(y - baseY) > 6) {
+                ctx.strokeStyle = COLORS.grid;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(margin.left, y);
+                ctx.lineTo(width - margin.right, y);
+                ctx.stroke();
+            }
+            if (Math.abs(y - yLive) >= badgeH * 1.55) {
+                ctx.fillStyle = COLORS.axisText;
+                ctx.fillText(v.toFixed(2), axisCX, y);
+            }
+        }
+
+        // 2. Balanced X-axis year/month ticks
+        ctx.font = '11px "Roboto", sans-serif';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = COLORS.timeText;
+        let lastRight = -Infinity;
+        const drawXLabel = (ts, label) => {
+            const x = xOf(ts), tw = ctx.measureText(label).width;
+            let align = 'center', dx = x, L = x - tw / 2, R = x + tw / 2;
+            if (L < margin.left) { align = 'left'; dx = margin.left; L = margin.left; R = L + tw; }
+            else if (R > margin.left + plotW) { align = 'right'; dx = margin.left + plotW; R = dx; L = R - tw; }
+            if (L < lastRight + 18) return;
+            lastRight = R;
+            ctx.strokeStyle = COLORS.baseLine;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(Math.round(x) + 0.5, baseY);
+            ctx.lineTo(Math.round(x) + 0.5, baseY + 4);
+            ctx.stroke();
+            ctx.textAlign = align;
+            ctx.fillText(label, dx, baseY + 11);
+        };
+
+        const startYr = new Date(t0).getFullYear(), endYr = new Date(t1).getFullYear();
+        const yrSpan = Math.max(1, endYr - startYr);
+        if (tSpan > 4 * 365 * 86400000) {
+            const rawStep = Math.max(1, Math.ceil(yrSpan / (width < 768 ? 4 : 6)));
+            const step = rawStep <= 1 ? 1 : rawStep <= 2 ? 2 : rawStep <= 5 ? 5 : 10;
+            drawXLabel(t0, String(startYr));
+            const firstTickYr = Math.ceil((t0 > new Date(startYr, 0, 1).getTime() ? startYr + 1 : startYr) / step) * step;
+            for (let y = firstTickYr; y <= endYr; y += step) {
+                const tickTs = new Date(y, 0, 1).getTime();
+                if (tickTs > t0 && tickTs <= t1) drawXLabel(tickTs, String(y));
+            }
+        } else {
+            const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const count = width < 768 ? 4 : 6;
+            for (let i = 0; i <= count; i++) {
+                const ts = t0 + (tSpan * i) / count;
+                const d = new Date(ts);
+                drawXLabel(ts, `${MONTHS[d.getMonth()]} '${String(d.getFullYear()).slice(-2)}`);
+            }
+        }
+
+        // Bottom baseline
+        ctx.strokeStyle = COLORS.baseLine;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(margin.left, Math.floor(baseY) + 0.5);
+        ctx.lineTo(width - margin.right, Math.floor(baseY) + 0.5);
+        ctx.stroke();
+
+        // 3. Smooth NAV curve + whisper-light area wash
+        const pts = rawPts.map(p => ({ x: xOf(p.ts), y: yOf(p.nav), ts: p.ts, nav: p.nav }));
+        const lastPt = pts[pts.length - 1];
+
+        traceSmoothPath(pts);
+        ctx.lineTo(lastPt.x, baseY);
+        ctx.lineTo(pts[0].x, baseY);
+        ctx.closePath();
+        const grad = ctx.createLinearGradient(0, margin.top, 0, baseY);
+        grad.addColorStop(0, 'rgba(44, 58, 48, 0.055)');
+        grad.addColorStop(1, 'rgba(44, 58, 48, 0.0)');
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        traceSmoothPath(pts);
+        ctx.strokeStyle = COLORS.ink;
+        ctx.lineWidth = 2;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        // 4. Live price connector, badge, and endpoint dot
+        ctx.strokeStyle = COLORS.liveLine;
+        ctx.setLineDash([2, 3]);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(lastPt.x + 4, yLive);
+        ctx.lineTo(width - margin.right + 1, yLive);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = COLORS.badgeBg;
+        ctx.fillRect(width - margin.right + 2, yLive - badgeH / 2, badgeW, badgeH);
+        ctx.fillStyle = COLORS.badgeText;
+        ctx.font = '10px "Roboto", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(liveText, axisCX, yLive);
+
+        ctx.beginPath();
+        ctx.arc(lastPt.x, lastPt.y, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = COLORS.bg;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(lastPt.x, lastPt.y, 3, 0, Math.PI * 2);
+        ctx.fillStyle = COLORS.ink;
+        ctx.fill();
+        ctx.strokeStyle = COLORS.gold;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        // 5. Hover crosshair & dynamic value/date badges
+        if (mouseX >= margin.left && mouseX <= margin.left + plotW && mouseY >= margin.top && mouseY <= baseY) {
+            const hoverTs = t0 + ((mouseX - margin.left) / plotW) * tSpan;
+            const d = new Date(hoverTs);
+            const dateText = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+
+            ctx.strokeStyle = COLORS.crosshair;
+            ctx.lineWidth = 1;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(mouseX, margin.top); ctx.lineTo(mouseX, baseY);
+            ctx.moveTo(margin.left, mouseY); ctx.lineTo(width - margin.right, mouseY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = COLORS.badgeBg;
+            ctx.fillRect(width - margin.right + 2, mouseY - 9, badgeW, 18);
+            ctx.fillStyle = COLORS.badgeText;
+            ctx.fillText(valOfY(mouseY).toFixed(2), axisCX, mouseY);
+
+            const tbW = ctx.measureText(dateText).width + 12;
+            const tbX = Math.max(margin.left, Math.min(width - margin.right - tbW, mouseX - tbW / 2));
+            ctx.fillStyle = COLORS.badgeBg;
+            ctx.fillRect(tbX, baseY + 2, tbW, 18);
+            ctx.fillStyle = COLORS.badgeText;
+            ctx.fillText(dateText, tbX + tbW / 2, baseY + 11);
+        }
+    }
+
+    function resizeChart() {
+        if ($('ov-overview-view').hidden) return;
+        const dpr = window.devicePixelRatio || 1;
+        width = stageEl.clientWidth || window.innerWidth || 1200;
+        height = stageEl.clientHeight || 420;
+        if (!width || !height) return;
+        const mobile = width < 768;
+        margin = { left: mobile ? 4 : 8, right: mobile ? 68 : 80, top: mobile ? 18 : 24, bottom: mobile ? 34 : 42 };
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawChart();
+    }
+
+    canvas.addEventListener('mousemove', (e) => {
+        const r = canvas.getBoundingClientRect();
+        mouseX = e.clientX - r.left;
+        mouseY = e.clientY - r.top;
+        drawChart();
+    });
+    canvas.addEventListener('mouseleave', () => { mouseX = -1; mouseY = -1; drawChart(); });
+    window.addEventListener('resize', resizeChart);
+
+    // ===== 3. Live Header Valuation & Real-Data KPIs =====
+    let lastFormattedMC = '';
+    function syncOverviewMetrics() {
+        if (!FULL_DATA.length) return;
+        const now = nowTs();
+        const fundVal = getValueAt(now);
+        const formatted = fmtMoney(Math.round(fundVal));
+        if (formatted === lastFormattedMC) return;
+        lastFormattedMC = formatted;
+        $('market-cap-ticker').textContent = formatted;
+
+        const startTs = FULL_DATA[0].ts;
+        const endTs = Math.max(startTs, now);
+        const twr = getTwr(startTs, endTs);
+        const incEl = $('ov-kpi-inception-pct');
+        incEl.textContent = fmtSignedPct(twr * 100);
+        incEl.classList.toggle('is-pos', twr >= 0);
+        incEl.classList.toggle('is-neg', twr < 0);
+
+        const years = Math.max(1 / 365, (endTs - startTs) / (365.25 * 86400000));
+        const cagr = (1 + twr > 0) ? Math.pow(1 + twr, 1 / years) - 1 : -1;
+        $('ov-kpi-cagr').textContent = fmtSignedPct(cagr * 100);
+
+        // True Max Drawdown across actual Unit NAV history
+        let peak = 0, mdd = 0;
+        for (const p of getChartPoints(endTs)) {
+            if (p.nav > peak) peak = p.nav;
+            if (peak > 0) mdd = Math.max(mdd, (peak - p.nav) / peak);
+        }
+        $('ov-kpi-mdd').textContent = `-${(mdd * 100).toFixed(2)}%`;
+        drawChart();
+    }
+
+    // ===== 4. Equities Sortable Table & Drawers =====
+    let sortKey = 'value', sortDir = 'desc';
+    const CHEVRONS = `<span class="ov-sort-icon" aria-hidden="true"><svg class="ov-sort-up" viewBox="0 0 8 5"><path d="M4 0.5L7.5 4.5H0.5L4 0.5Z" fill="currentColor"/></svg><svg class="ov-sort-down" viewBox="0 0 8 5"><path d="M4 4.5L0.5 0.5H7.5L4 4.5Z" fill="currentColor"/></svg></span>`;
+    const COLS = [
+        { key: 'name', label: 'Holding', num: false },
+        { key: 'value', label: 'Value', num: true },
+        { key: 'costBasis', label: 'Cost', num: true },
+        { key: 'returnPct', label: 'Return', num: true },
+        { key: 'weightPct', label: 'Weight', num: true }
+    ];
+
+    function renderTxRows(txs) {
+        return txs.map(t => {
+            const cls = t.type === 'buy' ? 'is-buy' : t.type === 'sell' ? 'is-sell' : '';
+            const sh = t.shares > 0 ? t.shares.toLocaleString('en-US', { maximumFractionDigits: 4 }) : '&mdash;';
+            const px = t.shares > 0 && t.amount > 0 ? fmtMoney(t.amount / t.shares, 2) : '&mdash;';
+            return `<tr><td class="font-mono">${esc(t.date)}</td><td><span class="ov-tx-badge ${cls}">${esc(t.rawType)}</span></td><td class="is-num font-mono">${sh}</td><td class="is-num font-mono">${fmtMoney(t.amount)}</td><td class="is-num font-mono">${px}</td></tr>`;
+        }).join('');
+    }
+
+    function renderHoldingsTable() {
+        const thead = $('ov-holdings-thead'), tbody = $('ov-holdings-tbody');
+        if (!HOLDINGS.length) {
+            thead.innerHTML = '';
+            tbody.innerHTML = '<tr><td colspan="5" style="padding:28px 0;text-align:center;color:var(--ink-muted);">No holdings recorded yet.</td></tr>';
+            return;
+        }
+        thead.innerHTML = `<tr>${COLS.map(c => {
+            const sorted = sortKey === c.key;
+            return `<th class="${c.num ? 'is-num' : ''}" scope="col"><button type="button" class="ov-th-btn${sorted ? ' is-sorted' : ''}" data-sort-key="${c.key}"${sorted ? ` data-dir="${sortDir}"` : ''}><span>${c.label}</span>${CHEVRONS}</button></th>`;
+        }).join('')}</tr>`;
+
+        const sorted = [...HOLDINGS].sort((a, b) => {
+            const va = a[sortKey], vb = b[sortKey];
+            const cmp = (typeof va === 'number' && typeof vb === 'number') ? va - vb : String(va).localeCompare(String(vb), 'en', { sensitivity: 'base' });
+            return sortDir === 'asc' ? cmp : -cmp;
+        });
+
+        tbody.innerHTML = sorted.map(r => {
+            const ret = r.returnPct !== null ? `<span class="${r.returnPct >= 0 ? 'ov-ret-pos' : 'ov-ret-neg'}">${fmtSignedPct(r.returnPct)}</span>` : '&mdash;';
+            const hasTx = r.txs.length > 0;
+            return `<tr${hasTx ? ` class="is-clickable" data-ticker="${esc(r.ticker)}"` : ''}>
+                <td>${esc(r.name)}${hasTx ? '<span class="ov-trace-hint">&#8599;</span>' : ''}</td>
+                <td class="is-num font-mono">${fmtMoney(r.value)}</td>
+                <td class="is-num font-mono">${r.costBasis > 0 ? fmtMoney(r.costBasis) : '&mdash;'}</td>
+                <td class="is-num font-mono">${ret}</td>
+                <td class="ov-td-weight is-num font-mono">${r.weightPct.toFixed(2)}%</td>
+            </tr>`;
+        }).join('');
+    }
+
+    $('ov-holdings-thead').addEventListener('click', (e) => {
+        const btn = e.target.closest('.ov-th-btn');
+        if (!btn) return;
+        const key = btn.dataset.sortKey;
+        sortDir = (sortKey === key) ? (sortDir === 'asc' ? 'desc' : 'asc') : (key === 'name' ? 'asc' : 'desc');
+        sortKey = key;
+        renderHoldingsTable();
+    });
+
+    $('ov-holdings-tbody').addEventListener('click', (e) => {
+        const tr = e.target.closest('tr[data-ticker]');
+        if (!tr) return;
+        const row = HOLDINGS.find(h => h.ticker === tr.dataset.ticker);
+        if (row) openTraceDrawer(row);
+    });
+
+    // Unified Drawer Helper
+    const toggleDrawer = (drawerId, backdropId, open) => {
+        $(drawerId).classList.toggle('open', open);
+        $(backdropId).classList.toggle('open', open);
+        $(drawerId).setAttribute('aria-hidden', open ? 'false' : 'true');
+    };
+
+    function openTraceDrawer(row) {
+        const avg = row.avgCost !== null ? fmtMoney(row.avgCost, 2) : '&mdash;';
+        const shares = row.shares > 0 ? row.shares.toLocaleString('en-US', { maximumFractionDigits: 4 }) : '&mdash;';
+        const ret = row.returnPct !== null ? fmtSignedPct(row.returnPct) : '&mdash;';
+        const pnl = row.costBasis > 0 ? `${row.pnl >= 0 ? '+' : '-'}${fmtMoney(Math.abs(row.pnl))}` : '&mdash;';
+        const age = (() => {
+            if (!row.firstBuyDate) return '&mdash;';
+            const [y, m, d] = row.firstBuyDate.split('-').map(Number);
+            const days = Math.max(0, Math.floor((nowTs() - new Date(y, m - 1, d).getTime()) / 86400000));
+            return days >= 365 ? `${(days / 365.25).toFixed(2)} yrs` : `${days} days`;
+        })();
+        $('ov-trace-body').innerHTML = `
+            <div class="ov-letter-date">${esc(row.sector)} &middot; ${esc(row.country)}</div>
+            <h2 class="ov-letter-title font-display" id="ov-trace-title">${esc(row.name)}</h2>
+            <div class="ov-gov-grid">
+                <div class="ov-gov-item"><span class="ov-gov-k">Value</span><span class="ov-gov-v font-mono">${fmtMoney(row.value)}</span><span class="ov-gov-note">${row.weightPct.toFixed(2)}%</span></div>
+                <div class="ov-gov-item"><span class="ov-gov-k">Cost</span><span class="ov-gov-v font-mono">${fmtMoney(row.costBasis)}</span><span class="ov-gov-note">${row.buyCount} buys &middot; ${age}</span></div>
+                <div class="ov-gov-item"><span class="ov-gov-k">Avg Cost</span><span class="ov-gov-v font-mono">${avg}</span><span class="ov-gov-note">${shares} shares</span></div>
+                <div class="ov-gov-item"><span class="ov-gov-k">Return</span><span class="ov-gov-v font-mono ${row.pnl >= 0 ? 'ov-ret-pos' : 'ov-ret-neg'}">${ret}</span><span class="ov-gov-note">${pnl}</span></div>
+            </div>
+            <table class="ov-ledger-table">
+                <thead><tr><th>Date</th><th>Type</th><th class="is-num">Shares</th><th class="is-num">Amount</th><th class="is-num">Price</th></tr></thead>
+                <tbody>${renderTxRows(row.txs)}</tbody>
+            </table>`;
+        toggleDrawer('ov-trace-drawer', 'ov-trace-backdrop', true);
+    }
+
+    // ===== 5. Navigation =====
+    function setDetailOpen(open) {
+        $('ov-equities-btn').classList.toggle('is-active', open);
+        $('ov-overview-view').hidden = open;
+        $('ov-detail-view').hidden = !open;
+        document.querySelector('.top-screen').classList.toggle('is-detail-open', open);
+        if (open) renderHoldingsTable();
+        else resizeChart();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    const closeLetter = () => toggleDrawer('ov-letter-drawer', 'ov-letter-backdrop', false);
+    const closeTrace = () => toggleDrawer('ov-trace-drawer', 'ov-trace-backdrop', false);
+
+    $('ov-brand-home').addEventListener('click', () => { closeLetter(); setDetailOpen(false); });
+    $('ov-equities-btn').addEventListener('click', () => setDetailOpen($('ov-detail-view').hidden));
+    $('ov-letter-btn').addEventListener('click', () => toggleDrawer('ov-letter-drawer', 'ov-letter-backdrop', true));
+    $('ov-letter-close').addEventListener('click', closeLetter);
+    $('ov-letter-backdrop').addEventListener('click', closeLetter);
+    $('ov-trace-close').addEventListener('click', closeTrace);
+    $('ov-trace-backdrop').addEventListener('click', closeTrace);
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        if ($('ov-trace-drawer').classList.contains('open')) closeTrace();
+        else if ($('ov-letter-drawer').classList.contains('open')) closeLetter();
+        else if (!$('ov-detail-view').hidden) setDetailOpen(false);
+    });
+
+    // ===== 6. Init =====
+    syncOverviewMetrics();
+    resizeChart();
+    setInterval(() => { if (!document.hidden) syncOverviewMetrics(); }, 250);
+})();
+</script>
+</body>
+</html>
