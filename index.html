@@ -273,7 +273,6 @@
         }
         .layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
         .z0  { z-index: 0; }
-        .z20 { z-index: 20; }
         .z50 { z-index: 50; }
 
         /* ===== Background Layers ===== */
@@ -323,51 +322,6 @@
             letter-spacing: -0.01em; white-space: nowrap;
             color: var(--ink);
         }
-        .live-status {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 10px;
-            font-weight: 600;
-            letter-spacing: 0.18em;
-            text-transform: uppercase;
-            color: var(--deep-light);
-            white-space: nowrap;
-        }
-
-        .live-dot-container {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 15px;
-            height: 15px;
-            border-radius: 50%;
-            background: rgba(62, 107, 78, 0.16);
-            flex-shrink: 0;
-        }
-        .live-dot {
-            width: 7px;
-            height: 7px;
-            background-color: #3e6b4e;
-            border-radius: 50%;
-            display: block;
-            box-shadow: 0 0 0 0 rgba(62, 107, 78, 0.7);
-            animation: pulse-dot 1.8s infinite;
-        }
-        @keyframes pulse-dot {
-            0% {
-                transform: scale(0.95);
-                box-shadow: 0 0 0 0 rgba(62, 107, 78, 0.7);
-            }
-            70% {
-                transform: scale(1);
-                box-shadow: 0 0 0 5px rgba(62, 107, 78, 0);
-            }
-            100% {
-                transform: scale(0.95);
-                box-shadow: 0 0 0 0 rgba(62, 107, 78, 0);
-            }
-        }
 
         .ov-total-rate {
             font-size: 13px;
@@ -378,21 +332,6 @@
             font-feature-settings: 'tnum' 1;
             padding-left: 4px;
         }
-
-        /* ===== Page 2 Subtle Editorial Kicker ===== */
-        .stage-kicker {
-            position: absolute;
-            top: 28px;
-            left: 48px;
-            z-index: 20;
-            font-size: 10px;
-            font-weight: 500;
-            letter-spacing: 0.2em;
-            text-transform: uppercase;
-            color: var(--deep-muted);
-            pointer-events: none;
-        }
-
 
 
         /* ===== Portfolio Overview Section (Top Section — Pure Paper & Ink Editorial) ===== */
@@ -1311,33 +1250,18 @@
         }
         @media (max-width: 768px) {
             header { padding: 14px 16px; }
-            .stage-kicker {
-                top: 20px;
-                left: 16px;
-            }
-
             .portfolio-section {
                 padding: 24px 16px 48px;
             }
         }
         @media (max-width: 580px) {
             header { padding: 12px 14px; }
-            .stage-kicker {
-                top: 16px;
-                left: 14px;
-                font-size: 9px;
-                letter-spacing: 0.16em;
-            }
             .brand {
                 font-size: 17px;
                 letter-spacing: 0;
                 overflow: hidden;
                 text-overflow: ellipsis;
                 white-space: nowrap;
-            }
-            .live-status {
-                font-size: 9px;
-                letter-spacing: 0.14em;
             }
 
             .portfolio-section {
@@ -1399,11 +1323,6 @@
             align-items: center;
             gap: 16px;
         }
-        .header-sep {
-            width: 1px;
-            height: 12px;
-            background: rgba(44, 58, 48, 0.2);
-        }
         .header-action-btn {
             background: transparent;
             border: none;
@@ -1435,49 +1354,6 @@
             height: 13px;
             flex-shrink: 0;
         }
-
-        /* Feature 7: Scale Context Easter Egg inside Info Popover */
-        .ov-scale-divider {
-            height: 1px;
-            background: rgba(44, 58, 48, 0.14);
-            margin: 12px 0 10px;
-        }
-        .ov-scale-toggle {
-            background: transparent;
-            border: none;
-            padding: 0;
-            font-family: 'Roboto', sans-serif;
-            font-size: 10px;
-            font-weight: 600;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
-            color: var(--gold-text);
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .ov-scale-toggle:hover { color: var(--ink); }
-        .ov-scale-box {
-            margin-top: 10px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            font-size: 11.5px;
-            color: var(--deep);
-        }
-        .ov-scale-box[hidden] { display: none; }
-        .ov-scale-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            gap: 10px;
-            border-bottom: 1px dotted rgba(44, 58, 48, 0.14);
-            padding-bottom: 4px;
-        }
-        .ov-scale-item:last-child { border-bottom: none; padding-bottom: 0; }
-        .ov-scale-k { color: var(--deep-muted); font-size: 11px; }
-        .ov-scale-v { color: var(--ink); font-weight: 500; text-align: right; }
 
         /* Feature 5: Capital Pulse Dots on 2D World Map */
         .ov-pulse-core {
@@ -1631,39 +1507,6 @@
             flex-wrap: wrap;
             gap: 12px 20px;
             padding-bottom: 2px;
-        }
-        .ov-proj-group {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .ov-proj-label {
-            font-size: 9.5px;
-            font-weight: 500;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
-            color: var(--deep-muted);
-        }
-        .ov-proj-btn {
-            background: transparent;
-            border: 1px solid rgba(44, 58, 48, 0.18);
-            padding: 3px 8px;
-            font-family: 'Roboto', sans-serif;
-            font-size: 10px;
-            font-weight: 500;
-            letter-spacing: 0.1em;
-            color: var(--deep-light);
-            cursor: pointer;
-            transition: all 0.15s ease;
-        }
-        .ov-proj-btn:hover {
-            border-color: var(--gold);
-            color: var(--gold-text);
-        }
-        .ov-proj-btn.is-active {
-            background: var(--deep);
-            border-color: var(--deep);
-            color: #f5f3ee;
         }
         .ov-chart-kpi-strip {
             display: grid;
@@ -1848,10 +1691,6 @@
             .ov-kpi-cell:nth-child(1), .ov-kpi-cell:nth-child(2) { border-bottom: 1px solid rgba(44, 58, 48, 0.1); }
             .ov-kpi-cell:nth-child(3) { padding-left: 0; }
         }
-        @media (max-width: 640px) {
-            .header-action-btn span.btn-label-hide-sm { display: none; }
-            .header-right { gap: 10px; }
-        }
 
 
         /* ===== 6 New Enhancements: Letter Tabs, Monthly Matrix, Privacy & Vault Dark, Drawdown ===== */
@@ -1993,12 +1832,6 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"></path><polyline points="4,7 12,13 20,7"></polyline></svg>
                 <span>Partner Letter</span>
             </button>
-            <span class="header-sep" aria-hidden="true"></span>
-            <button type="button" class="header-action-btn" id="ov-sound-btn" aria-pressed="false" title="Toggle subtle mechanical watch valuation tick (muted by default)">
-                <svg id="ov-sound-icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
-                <svg id="ov-sound-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
-                <span class="btn-label-hide-sm" id="ov-sound-label">Tick Off</span>
-            </button>
         </div>
     </div>
 </header>
@@ -2034,33 +1867,6 @@
                         <div class="ov-info-popover" id="ov-info-popover" role="dialog" aria-label="Valuation details">
                             <div class="ov-info-popover-title" id="ov-info-title">Valuation &amp; Methodology</div>
                             <p class="ov-info-popover-body" id="ov-info-desc"></p>
-                            <div class="ov-scale-divider"></div>
-                            <button type="button" class="ov-scale-toggle" id="ov-scale-toggle" aria-expanded="false" aria-controls="ov-scale-box">
-                                <span>Scale Context</span>
-                                <span id="ov-scale-arrow" aria-hidden="true">&#9662;</span>
-                            </button>
-                            <div class="ov-scale-box" id="ov-scale-box" hidden>
-                                <div class="ov-scale-item">
-                                    <span class="ov-scale-k">Since Session Opened</span>
-                                    <span class="ov-scale-v font-mono" id="ov-scale-session" style="color:#3e6b4e;">+$0.00</span>
-                                </div>
-                                <div class="ov-scale-item">
-                                    <span class="ov-scale-k">24K Gold Bullion</span>
-                                    <span class="ov-scale-v font-mono" id="ov-scale-gold">--</span>
-                                </div>
-                                <div class="ov-scale-item">
-                                    <span class="ov-scale-k">Gulfstream G700</span>
-                                    <span class="ov-scale-v font-mono" id="ov-scale-jets">--</span>
-                                </div>
-                                <div class="ov-scale-item">
-                                    <span class="ov-scale-k">Daily Accrual</span>
-                                    <span class="ov-scale-v font-mono" id="ov-scale-daily">--</span>
-                                </div>
-                                <div class="ov-scale-item">
-                                    <span class="ov-scale-k">Hourly Accrual</span>
-                                    <span class="ov-scale-v font-mono" id="ov-scale-hourly">--</span>
-                                </div>
-                            </div>
                         </div>
                     </div>
                 </div>
@@ -2385,7 +2191,6 @@ let chartCandles = [];
 let activeSpanMs = 86400000;
 let activeIntervalMs = 60000;
 let activeBarSigma = 0.003;
-let lastTickTime = simNow();
 let liveJitter = 0; // Live jitter offset
 
 function getAutoSpanBounds(now) {
@@ -2513,13 +2318,11 @@ function updateActiveCandle(now) {
     lastCandle.close = currentPrice;
     if (currentPrice > lastCandle.high) lastCandle.high = currentPrice;
     if (currentPrice < lastCandle.low) lastCandle.low = currentPrice;
-    lastCandle.volume += Math.random() * 2;
 }
 
 // Transaction simulation ticker: gentle proportional live breathing around current target valuation
 function priceTick() {
     const now = simNow();
-    lastTickTime = now;
     
     const baseFund = getTargetPriceAt(now);
     const jitterVol = Math.min(0.0025, Math.max(0.00004, activeBarSigma * 0.10));
@@ -2554,8 +2357,6 @@ let hoverIndex = -1;
 let mouseX = -1;
 let mouseY = -1;
 let chartMode = 'candle';
-let projectionYears = 0;
-let showDrawdown = false;
 
 function getAnnualizedCagr() {
     if (!FULL_DATA || FULL_DATA.length < 2) return 0.12;
@@ -2730,41 +2531,15 @@ function draw() {
     const timelineTextColor = style.getPropertyValue('--deep-light').trim() || 'rgba(44, 58, 48, 0.5)';
     
     const chartW = Math.max(100, width - margin.left - margin.right);
-    const fullChartH = Math.max(60, height - margin.top - margin.bottom);
-    const ddGap = showDrawdown ? 14 : 0;
-    const ddH = showDrawdown ? Math.max(46, Math.round(fullChartH * 0.20)) : 0;
-    const chartH = Math.max(60, fullChartH - ddH - ddGap);
+    const chartH = Math.max(60, height - margin.top - margin.bottom);
     const baseY = margin.top + chartH;
-    const ddTop = baseY + ddGap;
-    const ddBottom = ddTop + ddH;
     
     // Full-span edge-to-edge rendering: candles span from earliest date (left) to latest/live time (right)
     const visibleCandles = chartCandles;
     if (visibleCandles.length === 0) return;
 
-    const hasProj = projectionYears > 0;
-    const cagr = getAnnualizedCagr();
-    const projPoints = [];
-    if (hasProj) {
-        const projSteps = 28;
-        const lastTs = visibleCandles[visibleCandles.length - 1].time;
-        for (let s = 0; s <= projSteps; s++) {
-            const frac = s / projSteps;
-            const yrs = frac * projectionYears;
-            const val = currentPrice * Math.pow(1 + cagr, yrs);
-            projPoints.push({
-                frac,
-                time: lastTs + yrs * 365.25 * 86400000,
-                value: val
-            });
-        }
-    }
-
-    let minLow = Math.min(...visibleCandles.map(c => c.low));
-    let maxHigh = Math.max(...visibleCandles.map(c => c.high));
-    if (hasProj && projPoints.length > 0) {
-        maxHigh = Math.max(maxHigh, projPoints[projPoints.length - 1].value);
-    }
+    const minLow = Math.min(...visibleCandles.map(c => c.low));
+    const maxHigh = Math.max(...visibleCandles.map(c => c.high));
     
     // Compute strictly equidistant financial price scale and ticks
     const targetSteps = Math.max(3, Math.min(8, Math.floor(chartH / 85)));
@@ -2772,10 +2547,8 @@ function draw() {
     const yMin = yScale.yMin;
     const yMax = yScale.yMax;
     
-    const histChartW = hasProj ? chartW * 0.62 : chartW;
-    const projChartW = hasProj ? chartW - histChartW : 0;
     const maxVisibleForWidth = visibleCandles.length;
-    const candleSpace = histChartW / maxVisibleForWidth;
+    const candleSpace = chartW / maxVisibleForWidth;
     const candleW = Math.max(2, Math.round(candleSpace * 0.68));
     const rightOffset = 0;
     
@@ -2864,7 +2637,7 @@ function draw() {
         ctx.stroke();
 
         ctx.textAlign = align;
-        ctx.fillText(dateStr, drawX, (showDrawdown ? ddBottom : baseY) + 10);
+        ctx.fillText(dateStr, drawX, baseY + 10);
     });
     
     // Crisp subtle bottom baseline & left axis edge so bottom-left origin is anchored
@@ -2882,7 +2655,7 @@ function draw() {
         curvePts.push({ x: margin.left, y: firstY });
         visibleCandles.forEach((c, i) => {
             const x = i === visibleCandles.length - 1
-                ? margin.left + histChartW
+                ? margin.left + chartW
                 : margin.left + (i + 1) * candleSpace;
             const y = margin.top + chartH - (c.close - yMin) / (yMax - yMin) * chartH;
             curvePts.push({ x, y });
@@ -3008,86 +2781,6 @@ function draw() {
         }
     }
     
-    // 4B. Draw Compounding Projection dashed gold trajectory when horizon > 0
-    if (hasProj && projPoints.length > 1) {
-        const startX = margin.left + histChartW;
-        const projCoords = projPoints.map(p => ({
-            x: startX + p.frac * projChartW,
-            y: margin.top + chartH - (p.value - yMin) / (yMax - yMin) * chartH,
-            value: p.value,
-            time: p.time
-        }));
-
-        // Subtle vertical divider at "NOW"
-        ctx.save();
-        ctx.strokeStyle = 'rgba(154, 125, 63, 0.35)';
-        ctx.setLineDash([3, 4]);
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(startX, margin.top);
-        ctx.lineTo(startX, baseY);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        // Soft champagne-gold area under projected curve
-        const pGrad = ctx.createLinearGradient(0, margin.top, 0, baseY);
-        pGrad.addColorStop(0, 'rgba(154, 125, 63, 0.16)');
-        pGrad.addColorStop(1, 'rgba(154, 125, 63, 0.0)');
-        ctx.beginPath();
-        ctx.moveTo(projCoords[0].x, baseY);
-        projCoords.forEach(pt => ctx.lineTo(pt.x, pt.y));
-        ctx.lineTo(projCoords[projCoords.length - 1].x, baseY);
-        ctx.closePath();
-        ctx.fillStyle = pGrad;
-        ctx.fill();
-
-        // Dashed gold compounding line
-        ctx.beginPath();
-        ctx.moveTo(projCoords[0].x, projCoords[0].y);
-        for (let i = 1; i < projCoords.length; i++) {
-            ctx.lineTo(projCoords[i].x, projCoords[i].y);
-        }
-        ctx.strokeStyle = goldColor;
-        ctx.lineWidth = 1.8;
-        ctx.setLineDash([6, 4]);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        // End-of-horizon projected node & label
-        const endPt = projCoords[projCoords.length - 1];
-        ctx.beginPath();
-        ctx.arc(endPt.x, endPt.y, 4, 0, Math.PI * 2);
-        ctx.fillStyle = goldColor;
-        ctx.fill();
-        ctx.strokeStyle = '#f5f3ee';
-        ctx.lineWidth = 1.4;
-        ctx.stroke();
-
-        const endYear = new Date(endPt.time).getFullYear();
-        const projLabel = `+${projectionYears}Y (${endYear}) · ${formatAxisValue(endPt.value, yScale.step, true)}`;
-        ctx.font = '500 10.5px "Roboto", sans-serif';
-        const tw = ctx.measureText(projLabel).width + 14;
-        const bx = Math.min(endPt.x - tw - 8, width - margin.right - tw - 6);
-        const by = Math.max(margin.top + 6, endPt.y - 26);
-        ctx.fillStyle = badgeBgColor;
-        ctx.fillRect(bx, by, tw, 20);
-        ctx.strokeStyle = goldColor;
-        ctx.lineWidth = 1;
-        ctx.strokeRect(bx, by, tw, 20);
-        ctx.fillStyle = '#f5f3ee';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(projLabel, bx + tw / 2, by + 10);
-
-        // Projected end year on X-axis
-        ctx.fillStyle = goldColor;
-        ctx.font = '500 10.5px "Roboto", sans-serif';
-        ctx.textAlign = 'right';
-        ctx.textBaseline = 'top';
-        ctx.fillText(`${endYear} (Est.)`, width - margin.right, (showDrawdown ? ddBottom : baseY) + 10);
-        ctx.restore();
-    }
-
     // 5. Draw current price dashed line and label badge
     ctx.strokeStyle = priceLineColor;
     ctx.setLineDash([4, 4]);
@@ -3110,76 +2803,6 @@ function draw() {
     ctx.textBaseline = 'middle';
     ctx.fillText(liveBadgeText, axisCenterX, yLive);
     
-    // 5B. Underwater Drawdown Strip (Feature 5)
-    let ddSeries = null;
-    if (showDrawdown && visibleCandles.length > 1) {
-        ddSeries = new Array(visibleCandles.length);
-        let peak = visibleCandles[0].high;
-        let maxDd = 0.0001;
-        for (let i = 0; i < visibleCandles.length; i++) {
-            if (visibleCandles[i].high > peak) peak = visibleCandles[i].high;
-            const dd = peak > 0 ? Math.max(0, (peak - visibleCandles[i].low) / peak) : 0;
-            ddSeries[i] = dd;
-            if (dd > maxDd) maxDd = dd;
-        }
-        const ddScaleMax = Math.max(0.005, maxDd * 1.18);
-        const isDark = document.body.classList.contains('is-vault-dark');
-
-        // 0% top baseline of underwater zone
-        ctx.strokeStyle = isDark ? 'rgba(236, 232, 222, 0.16)' : 'rgba(44, 58, 48, 0.16)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(margin.left, Math.floor(ddTop) + 0.5);
-        ctx.lineTo(width - margin.right, Math.floor(ddTop) + 0.5);
-        ctx.stroke();
-
-        // Subtle bottom boundary of underwater zone
-        ctx.strokeStyle = isDark ? 'rgba(236, 232, 222, 0.08)' : 'rgba(44, 58, 48, 0.08)';
-        ctx.beginPath();
-        ctx.moveTo(margin.left, Math.floor(ddBottom) + 0.5);
-        ctx.lineTo(width - margin.right, Math.floor(ddBottom) + 0.5);
-        ctx.stroke();
-
-        // Underwater terracotta area fill
-        ctx.beginPath();
-        ctx.moveTo(margin.left, ddTop);
-        for (let i = 0; i < ddSeries.length; i++) {
-            const x = margin.left + i * candleSpace + candleW / 2;
-            const y = ddTop + (ddSeries[i] / ddScaleMax) * ddH;
-            ctx.lineTo(x, y);
-        }
-        const lastX = margin.left + (ddSeries.length - 1) * candleSpace + candleW / 2;
-        ctx.lineTo(lastX, ddTop);
-        ctx.closePath();
-        ctx.fillStyle = isDark ? 'rgba(223, 119, 104, 0.24)' : 'rgba(166, 66, 52, 0.18)';
-        ctx.fill();
-
-        // Underwater stroke
-        ctx.beginPath();
-        for (let i = 0; i < ddSeries.length; i++) {
-            const x = margin.left + i * candleSpace + candleW / 2;
-            const y = ddTop + (ddSeries[i] / ddScaleMax) * ddH;
-            if (i === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-        }
-        ctx.strokeStyle = isDark ? '#df7768' : '#a64234';
-        ctx.lineWidth = 1.25;
-        ctx.stroke();
-
-        // Labels on right margin + subtle kicker on left
-        ctx.font = '9.5px "Roboto", sans-serif';
-        ctx.fillStyle = isDark ? 'rgba(223, 119, 104, 0.9)' : 'rgba(166, 66, 52, 0.85)';
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'top';
-        ctx.fillText('UNDERWATER DRAWDOWN', margin.left + 4, ddTop + 3);
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = gridTextColor;
-        ctx.fillText('0.0%', axisCenterX, ddTop + 4);
-        ctx.fillStyle = isDark ? '#df7768' : '#a64234';
-        ctx.fillText(`-${(maxDd * 100).toFixed(2)}%`, axisCenterX, ddBottom - 4);
-    }
-
     // 6. Handle hover interactions
     let statsCandle = visibleCandles[visibleCandles.length - 1];
     let isHoveringActive = false;
@@ -3230,21 +2853,11 @@ function draw() {
         const timeBadgeW = ctx.measureText(timeStr).width + 12;
         const timeBadgeH = 18;
         const timeBadgeX = Math.max(margin.left, Math.min(width - margin.right - timeBadgeW, hoverX - timeBadgeW / 2));
-        const timeBadgeY = (showDrawdown ? ddBottom : baseY) + 2;
+        const timeBadgeY = baseY + 2;
         ctx.fillStyle = badgeBgColor;
         ctx.fillRect(timeBadgeX, timeBadgeY, timeBadgeW, timeBadgeH);
         ctx.fillStyle = badgeTextColor;
         ctx.fillText(timeStr, timeBadgeX + timeBadgeW / 2, timeBadgeY + timeBadgeH / 2);
-        if (showDrawdown && ddSeries && hoverIndex >= 0 && hoverIndex < ddSeries.length) {
-            const ddPctStr = `DD -${(ddSeries[hoverIndex] * 100).toFixed(2)}%`;
-            ctx.fillStyle = '#a64234';
-            ctx.fillRect(width - margin.right + 2, ddTop + ddH / 2 - 9, badgeW, 18);
-            ctx.fillStyle = '#f5f3ee';
-            ctx.font = '9.5px "Roboto", sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(ddPctStr, axisCenterX, ddTop + ddH / 2);
-        }
     }
 }
 
@@ -3332,8 +2945,7 @@ function buildAutoCandles(nowTs) {
             open: openVal,
             high: highVal,
             low: lowVal,
-            close: closeVal,
-            volume: (120 + microRng() * 320) * localVol
+            close: closeVal
         });
     }
 }
@@ -3640,25 +3252,7 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
         applyMapTransform();
     }
 
-    if (zoomInBtn) {
-        zoomInBtn.addEventListener('click', () => {
-            mapScale = Math.min(4.5, +(mapScale * 1.45).toFixed(2));
-            applyMapTransform();
-        });
-    }
-    if (zoomOutBtn) {
-        zoomOutBtn.addEventListener('click', () => {
-            mapScale = Math.max(1, +(mapScale / 1.45).toFixed(2));
-            if (mapScale <= 1.05) { mapScale = 1; mapTx = 0; mapTy = 0; }
-            applyMapTransform();
-        });
-    }
-    if (zoomResetBtn) {
-        zoomResetBtn.addEventListener('click', () => {
-            mapScale = 1; mapTx = 0; mapTy = 0;
-            applyMapTransform();
-        });
-    }
+
 
     // Drag to pan when zoomed in
     if (mapStage && worldSvg) {
@@ -3734,7 +3328,6 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
     }
 
     // 5. Asset Class Drill-Down View & Sortable Table
-    const sectionEl = document.getElementById('portfolio-overview');
     const overviewView = document.getElementById('ov-overview-view');
     const detailView = document.getElementById('ov-detail-view');
     const detailBackBtn = document.getElementById('ov-detail-back');
@@ -3867,11 +3460,16 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
     if (cardsGrid) {
         cardsGrid.querySelectorAll('.ov-asset-card[data-asset-id]').forEach(card => {
             const assetId = card.getAttribute('data-asset-id');
-            card.addEventListener('click', () => openAssetDetail(assetId));
+            const activateCard = () => {
+                openAssetDetail(assetId);
+                if (detailDisplayMode === 'treemap') renderTreemap();
+                setRouteHash('#/' + assetId);
+            };
+            card.addEventListener('click', activateCard);
             card.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    openAssetDetail(assetId);
+                    activateCard();
                 }
             });
         });
@@ -3928,11 +3526,15 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
     }
 
     if (marketCapTrigger) {
-        marketCapTrigger.addEventListener('click', openChartView);
+        const activateChart = () => {
+            openChartView();
+            setRouteHash('#/nav');
+        };
+        marketCapTrigger.addEventListener('click', activateChart);
         marketCapTrigger.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
-                openChartView();
+                activateChart();
             }
         });
     }
@@ -3949,8 +3551,6 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
         const nowDate = new Date(nowTs);
         const startYear = Math.max(startDate.getFullYear(), nowDate.getFullYear() - 9);
         const endYear = nowDate.getFullYear();
-        const isDarkM = document.body.classList.contains('is-vault-dark');
-
         let theadHtml = '<thead><tr><th style="text-align:left;">Year</th>'
             + MONTHS.map(m => `<th>${m}</th>`).join('')
             + '<th>YTD</th></tr></thead>';
@@ -3979,12 +3579,12 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
                 let bg, fg;
                 if (pct >= 0) {
                     const alpha = (0.10 + intensity * 0.48).toFixed(2);
-                    bg = isDarkM ? `rgba(116, 184, 138, ${alpha})` : `rgba(62, 107, 78, ${alpha})`;
-                    fg = (!isDarkM && intensity > 0.62) ? '#f5f3ee' : 'var(--ink)';
+                    bg = `rgba(62, 107, 78, ${alpha})`;
+                    fg = intensity > 0.62 ? '#f5f3ee' : 'var(--ink)';
                 } else {
                     const alpha = (0.12 + intensity * 0.45).toFixed(2);
-                    bg = isDarkM ? `rgba(223, 119, 104, ${alpha})` : `rgba(166, 66, 52, ${alpha})`;
-                    fg = (!isDarkM && intensity > 0.6) ? '#f5f3ee' : 'var(--ink)';
+                    bg = `rgba(166, 66, 52, ${alpha})`;
+                    fg = intensity > 0.6 ? '#f5f3ee' : 'var(--ink)';
                 }
                 const diffUsd = v1 - v0;
                 const tip = `${MONTHS[m]} ${y}: ${pct >= 0 ? '+' : ''}${pct.toFixed(2)}% (${diffUsd >= 0 ? '+' : '-'}${fmtMoney(Math.abs(diffUsd))})`;
@@ -3992,7 +3592,7 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
             }
             const ytdPct = (ytdFactor - 1) * 100;
             const ytdCell = hasAny
-                ? `<td class="ov-monthly-cell is-ytd font-mono" style="color:${ytdPct >= 0 ? (isDarkM ? '#74b88a' : '#3e6b4e') : '#a64234'};">${ytdPct >= 0 ? '+' : ''}${ytdPct.toFixed(2)}%</td>`
+                ? `<td class="ov-monthly-cell is-ytd font-mono" style="color:${ytdPct >= 0 ? '#3e6b4e' : '#a64234'};">${ytdPct >= 0 ? '+' : ''}${ytdPct.toFixed(2)}%</td>`
                 : '<td class="ov-monthly-cell is-empty is-ytd font-mono">&mdash;</td>';
             tbodyHtml += `<tr><th class="font-mono">${y}</th>${rowCells}${ytdCell}</tr>`;
         }
@@ -4025,9 +3625,6 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
         });
     }
 
-    if (chartBackBtn) {
-        chartBackBtn.addEventListener('click', closeChartView);
-    }
     // ---------------------------------------------------------------------
     // Feature 5: Capital Pulse Dots on 2D World Map (Top 5 Financial Centers)
     // ---------------------------------------------------------------------
@@ -4145,21 +3742,14 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
         const cy = rect.height / 2;
         const R = Math.min(rect.width, rect.height) * 0.44 * globeZoom;
 
-        // Sphere base (adapts to Parchment Light / Vault Dark)
-        const isDarkG = document.body.classList.contains('is-vault-dark');
+        // Sphere base (Parchment Light)
         gctx.save();
         gctx.beginPath();
         gctx.arc(cx, cy, R, 0, Math.PI * 2);
         const sphereGrad = gctx.createRadialGradient(cx - R * 0.25, cy - R * 0.25, R * 0.1, cx, cy, R);
-        if (isDarkG) {
-            sphereGrad.addColorStop(0, '#1e2722');
-            sphereGrad.addColorStop(0.82, '#151c18');
-            sphereGrad.addColorStop(1, '#0e1310');
-        } else {
-            sphereGrad.addColorStop(0, '#faf8f4');
-            sphereGrad.addColorStop(0.82, '#efece4');
-            sphereGrad.addColorStop(1, '#e4dfd3');
-        }
+        sphereGrad.addColorStop(0, '#faf8f4');
+        sphereGrad.addColorStop(0.82, '#efece4');
+        sphereGrad.addColorStop(1, '#e4dfd3');
         gctx.fillStyle = sphereGrad;
         gctx.fill();
         gctx.clip();
@@ -4202,10 +3792,8 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
         const polys = buildGlobePolygons();
         for (let i = 0; i < polys.length; i++) {
             const c = polys[i];
-            gctx.fillStyle = isDarkG
-                ? (allocs[c.iso] ? 'rgba(134, 184, 150, ' + Math.min(0.92, 0.28 + Math.sqrt((allocs[c.iso].sharePct || 0) / maxCountryShare) * 0.65).toFixed(2) + ')' : 'rgba(236, 232, 222, 0.08)')
-                : c.fill;
-            gctx.strokeStyle = isDarkG ? 'rgba(17, 22, 19, 0.85)' : 'rgba(245, 243, 238, 0.8)';
+            gctx.fillStyle = c.fill;
+            gctx.strokeStyle = 'rgba(245, 243, 238, 0.8)';
             gctx.lineWidth = 0.55;
             for (let r = 0; r < c.rings.length; r++) {
                 const ring = c.rings[r];
@@ -4323,6 +3911,9 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
                 if (zoomOutBtn) zoomOutBtn.disabled = globeZoom <= 0.85;
                 if (zoomInBtn) zoomInBtn.disabled = globeZoom >= 2.2;
                 if (zoomResetBtn) zoomResetBtn.classList.toggle('visible', Math.abs(globeZoom - 1) > 0.02);
+            } else {
+                mapScale = Math.min(4.5, +(mapScale * 1.45).toFixed(2));
+                applyMapTransform();
             }
         });
     }
@@ -4333,6 +3924,10 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
                 if (zoomOutBtn) zoomOutBtn.disabled = globeZoom <= 0.85;
                 if (zoomInBtn) zoomInBtn.disabled = globeZoom >= 2.2;
                 if (zoomResetBtn) zoomResetBtn.classList.toggle('visible', Math.abs(globeZoom - 1) > 0.02);
+            } else {
+                mapScale = Math.max(1, +(mapScale / 1.45).toFixed(2));
+                if (mapScale <= 1.05) { mapScale = 1; mapTx = 0; mapTy = 0; }
+                applyMapTransform();
             }
         });
     }
@@ -4345,6 +3940,9 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
                 if (zoomOutBtn) zoomOutBtn.disabled = false;
                 if (zoomInBtn) zoomInBtn.disabled = false;
                 if (zoomResetBtn) zoomResetBtn.classList.remove('visible');
+            } else {
+                mapScale = 1; mapTx = 0; mapTy = 0;
+                applyMapTransform();
             }
         });
     }
@@ -4455,14 +4053,6 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
         });
     }
 
-    // Hook into openAssetDetail so treemap also updates if user opens another asset class
-    const origOpenAssetDetail = openAssetDetail;
-    cardsGrid && cardsGrid.querySelectorAll('.ov-asset-card[data-asset-id]').forEach(card => {
-        card.addEventListener('click', () => {
-            if (detailDisplayMode === 'treemap') renderTreemap();
-        });
-    });
-
     // ---------------------------------------------------------------------
     // Feature 2: Partner Letter Slide-Over Drawer
     // ---------------------------------------------------------------------
@@ -4483,89 +4073,7 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
         letterBackdrop.classList.remove('open');
         letterDrawer.setAttribute('aria-hidden', 'true');
     }
-    if (letterBtn) letterBtn.addEventListener('click', openLetterDrawer);
-    if (letterClose) letterClose.addEventListener('click', closeLetterDrawer);
-    if (letterBackdrop) letterBackdrop.addEventListener('click', closeLetterDrawer);
-
-    // Brand click returns to overview
     const brandHome = document.getElementById('ov-brand-home');
-    if (brandHome) {
-        brandHome.addEventListener('click', () => {
-            closeLetterDrawer();
-            closeChartView();
-            closeAssetDetail();
-        });
-    }
-
-    // ---------------------------------------------------------------------
-    // Feature 7 + Session Accrual: Scale Context Easter Egg inside Info Popover
-    // ---------------------------------------------------------------------
-    const sessionStartValue = liveInitialTotal;
-    const scaleSessionEl = document.getElementById('ov-scale-session');
-    const scaleToggle = document.getElementById('ov-scale-toggle');
-    const scaleBox = document.getElementById('ov-scale-box');
-    const scaleArrow = document.getElementById('ov-scale-arrow');
-    const scaleGoldEl = document.getElementById('ov-scale-gold');
-    const scaleJetsEl = document.getElementById('ov-scale-jets');
-    const scaleDailyEl = document.getElementById('ov-scale-daily');
-    const scaleHourlyEl = document.getElementById('ov-scale-hourly');
-    if (scaleToggle && scaleBox) {
-        scaleToggle.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const isHidden = scaleBox.hidden;
-            scaleBox.hidden = !isHidden;
-            scaleToggle.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
-            if (scaleArrow) scaleArrow.innerHTML = isHidden ? '&#9652;' : '&#9662;';
-        });
-    }
-
-    // ---------------------------------------------------------------------
-    // Feature 9: Subtle Mechanical Watch Ambient Tick (Muted by default)
-    // ---------------------------------------------------------------------
-    const soundBtn = document.getElementById('ov-sound-btn');
-    const soundIconOff = document.getElementById('ov-sound-icon-off');
-    const soundIconOn = document.getElementById('ov-sound-icon-on');
-    const soundLabel = document.getElementById('ov-sound-label');
-    let soundEnabled = false;
-    let audioCtx = null;
-    let lastTickDollar = null;
-
-    function playMechanicalTick() {
-        if (!soundEnabled) return;
-        try {
-            if (!audioCtx) {
-                const AC = window.AudioContext || window.webkitAudioContext;
-                if (!AC) return;
-                audioCtx = new AC();
-            }
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-            const t = audioCtx.currentTime;
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(1180, t);
-            osc.frequency.exponentialRampToValueAtTime(240, t + 0.022);
-            gain.gain.setValueAtTime(0.0001, t);
-            gain.gain.linearRampToValueAtTime(0.032, t + 0.002);
-            gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.032);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(t);
-            osc.stop(t + 0.036);
-        } catch (err) { /* ignore audio policy errors */ }
-    }
-
-    if (soundBtn) {
-        soundBtn.addEventListener('click', () => {
-            soundEnabled = !soundEnabled;
-            soundBtn.classList.toggle('is-active', soundEnabled);
-            soundBtn.setAttribute('aria-pressed', soundEnabled ? 'true' : 'false');
-            if (soundIconOff) soundIconOff.style.display = soundEnabled ? 'none' : '';
-            if (soundIconOn) soundIconOn.style.display = soundEnabled ? '' : 'none';
-            if (soundLabel) soundLabel.textContent = soundEnabled ? 'Tick On' : 'Tick Off';
-            if (soundEnabled) playMechanicalTick();
-        });
-    }
 
     // ---------------------------------------------------------------------
     // Unified Live Sync Hook: Cards + Top 5 + Feature 8 (Milestone) + Feature 3 (KPI Strip) + Feature 7 (Scale) + Feature 9 (Tick)
@@ -4593,20 +4101,6 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
         if (typeof baseSyncFn === 'function') baseSyncFn(liveTotal);
         const rate = (typeof ratePerSec === 'number' && isFinite(ratePerSec)) ? ratePerSec : computeCurrentRate();
 
-        // Feature 9: Mechanical tick on each whole dollar crossed
-        const wholeDollar = Math.floor(liveTotal);
-        if (lastTickDollar !== null && wholeDollar > lastTickDollar) {
-            playMechanicalTick();
-        }
-        lastTickDollar = wholeDollar;
-
-        // Feature 7 + Session Accrual live update
-        if (scaleSessionEl) scaleSessionEl.textContent = '+' + fmtMoney(Math.max(0, liveTotal - sessionStartValue));
-        if (scaleGoldEl) scaleGoldEl.textContent = (liveTotal / 85200).toLocaleString('en-US', { maximumFractionDigits: 1 }) + ' kg';
-        if (scaleJetsEl) scaleJetsEl.textContent = (liveTotal / 78000000).toFixed(2) + ' aircraft';
-        if (scaleDailyEl) scaleDailyEl.textContent = '+' + fmtMoney(Math.max(0, rate * 86400));
-        if (scaleHourlyEl) scaleHourlyEl.textContent = '+' + fmtMoney(Math.max(0, rate * 3600));
-
         // Feature 3: Institutional KPI Strip on NAV Chart View
         if (FULL_DATA && FULL_DATA.length > 0) {
             const startVal = FULL_DATA[0].value;
@@ -4617,14 +4111,7 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
 
             const cagrVal = getAnnualizedCagr();
             if (kpiCagrEl) kpiCagrEl.textContent = `${cagrVal >= 0 ? '+' : ''}${(cagrVal * 100).toFixed(2)}%`;
-            if (kpiProjEl) {
-                if (projectionYears > 0) {
-                    const projV = liveTotal * Math.pow(1 + cagrVal, projectionYears);
-                    kpiProjEl.textContent = `+${projectionYears}Y Est: $${(projV / 1e6).toFixed(2)}M`;
-                } else {
-                    kpiProjEl.textContent = 'Since 2026';
-                }
-            }
+            if (kpiProjEl) kpiProjEl.textContent = 'Since 2026';
 
             const nowD = new Date(simNow());
             const utcStartMs = Date.UTC(nowD.getUTCFullYear(), nowD.getUTCMonth(), nowD.getUTCDate());
@@ -4690,12 +4177,12 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
         }
     }
 
-    // Wrap navigation triggers to push hash routes
-    if (marketCapTrigger) {
-        marketCapTrigger.addEventListener('click', () => setRouteHash('#/nav'));
-    }
+    // Navigation triggers with hash routing
     if (chartBackBtn) {
-        chartBackBtn.addEventListener('click', () => setRouteHash('#/'));
+        chartBackBtn.addEventListener('click', () => {
+            closeChartView();
+            setRouteHash('#/');
+        });
     }
     if (detailBackBtn) {
         detailBackBtn.addEventListener('click', () => {
@@ -4703,29 +4190,25 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
             setRouteHash('#/');
         });
     }
-    if (cardsGrid) {
-        cardsGrid.querySelectorAll('.ov-asset-card[data-asset-id]').forEach(card => {
-            const aid = card.getAttribute('data-asset-id');
-            card.addEventListener('click', () => setRouteHash('#/' + aid));
-        });
-    }
     if (letterBtn) {
         letterBtn.addEventListener('click', () => {
+            openLetterDrawer();
             setRouteHash(activeLetterTab === 'governance' ? '#/letter/governance' : '#/letter');
         });
     }
-    if (letterClose) {
-        letterClose.addEventListener('click', () => {
-            if (window.location.hash.startsWith('#/letter')) setRouteHash('#/');
-        });
-    }
-    if (letterBackdrop) {
-        letterBackdrop.addEventListener('click', () => {
-            if (window.location.hash.startsWith('#/letter')) setRouteHash('#/');
-        });
-    }
+    const handleCloseLetter = () => {
+        closeLetterDrawer();
+        if (window.location.hash.startsWith('#/letter')) setRouteHash('#/');
+    };
+    if (letterClose) letterClose.addEventListener('click', handleCloseLetter);
+    if (letterBackdrop) letterBackdrop.addEventListener('click', handleCloseLetter);
     if (brandHome) {
-        brandHome.addEventListener('click', () => setRouteHash('#/'));
+        brandHome.addEventListener('click', () => {
+            closeLetterDrawer();
+            closeChartView();
+            closeAssetDetail();
+            setRouteHash('#/');
+        });
     }
 
     const VALID_ASSET_IDS = new Set((cfg.assetClasses || []).map(a => a.id));
