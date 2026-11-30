@@ -12,119 +12,148 @@
 
         // Total Assets (USD) Historical Data and Future Projections (Format: YYYYMMDD, Value)
         // You can add the next month's date and projected value at the bottom at any time.
+        // Virtual 2050 Clock: shifts real wall-clock time forward to 2050 so live ticking runs continuously in 2050
+        const SIM_YEAR_OFFSET_MS = Date.UTC(2050, 10, 30, 0, 0, 0) - Date.UTC(2026, 10, 30, 0, 0, 0);
+        function simNow() { return Date.now() + SIM_YEAR_OFFSET_MS; }
+
+        // Total Assets (USD) 2026–2051 Historical Track Record & 2050–2051 Live Trajectory (Format: YYYYMMDD, Value)
         const AUM_CSV_TEXT = `Date,Value
 20260612,99481600
-20260618,100000000
-20270101,117020800`;
+20270101,117020800
+20280101,142850000
+20290101,176400000
+20300101,218900000
+20310101,264200000
+20310901,249800000
+20320101,286500000
+20330101,352000000
+20340101,428600000
+20350101,519400000
+20360101,634800000
+20370101,768200000
+20380101,912500000
+20390101,1084000000
+20400101,1296000000
+20410101,1524000000
+20410801,1462000000
+20420101,1648000000
+20430101,1965000000
+20440101,2318000000
+20450101,2712000000
+20460101,3145000000
+20470101,3580000000
+20480101,3992000000
+20480701,3918000000
+20490101,4260000000
+20500101,4590000000
+20500401,4675000000
+20500701,4642000000
+20501001,4785000000
+20510101,4968000000`;
 
         // =========================================================================
-        // [Portfolio Overview Configuration] - Static configurable template data
-        // Independent from AUM_CSV_TEXT above; edit values, categories, or lists freely.
+        // [Portfolio Overview Configuration] - 2050 Global Institutional Allocation
         // =========================================================================
         const PORTFOLIO_OVERVIEW_CONFIG = {
-            asOfDate: "June 30, 2026",
+            asOfDate: "November 30, 2050",
             currency: "USD",
-            totalMarketValue: 1284560000,
-            countriesCount: 24,
-            investmentsCount: 333,
+            totalMarketValue: 4845000000,
+            countriesCount: 34,
+            investmentsCount: 612,
             portfolioShareText: "100% of all investments",
-            infoTitle: "Valuation & Methodology",
-            infoDescription: "Market values reflect mark-to-market closing valuations across public equities, fixed income, direct real estate, and infrastructure holdings as of the reporting date.",
+            infoTitle: "Valuation & Methodology (2050)",
+            infoDescription: "Market values reflect real-time mark-to-market valuations across public equities, sovereign & green fixed income, prime real estate, and clean energy & compute infrastructure holdings as of the 2050 reporting period.",
             assetClasses: [
                 {
                     id: "equities",
                     label: "EQUITIES",
-                    value: 878639040,
-                    unitLabel: "184 companies",
-                    countriesLabel: "22 countries",
-                    sharePct: 68.4
+                    value: 3110490000,
+                    unitLabel: "318 companies",
+                    countriesLabel: "29 countries",
+                    sharePct: 64.2
                 },
                 {
                     id: "fixed_income",
                     label: "FIXED INCOME",
-                    value: 272326720,
-                    unitLabel: "96 bonds",
-                    countriesLabel: "18 countries",
-                    sharePct: 21.2
+                    value: 901170000,
+                    unitLabel: "148 bonds",
+                    countriesLabel: "24 countries",
+                    sharePct: 18.6
                 },
                 {
                     id: "real_estate",
                     label: "REAL ESTATE",
-                    value: 91203760,
-                    unitLabel: "42 properties",
-                    countriesLabel: "8 countries",
-                    sharePct: 7.1
+                    value: 474810000,
+                    unitLabel: "84 properties",
+                    countriesLabel: "14 countries",
+                    sharePct: 9.8
                 },
                 {
                     id: "infrastructure",
                     label: "RENEWABLE INFRASTRUCTURE",
-                    value: 42390480,
-                    unitLabel: "11 projects",
-                    countriesLabel: "5 countries",
-                    sharePct: 3.3
+                    value: 358530000,
+                    unitLabel: "62 projects",
+                    countriesLabel: "11 countries",
+                    sharePct: 7.4
                 }
             ],
-            // ISO 3166-1 numeric codes mapped to country allocation values (USD)
+            // ISO 3166-1 numeric codes mapped to 2050 country allocation values (USD)
             countryAllocations: {
-                "840": { name: "United States", value: 642280000, sharePct: 50.0 },
-                "392": { name: "Japan", value: 115610400, sharePct: 9.0 },
-                "826": { name: "United Kingdom", value: 89919200, sharePct: 7.0 },
-                "276": { name: "Germany", value: 77073600, sharePct: 6.0 },
-                "250": { name: "France", value: 64228000, sharePct: 5.0 },
-                "124": { name: "Canada", value: 48813280, sharePct: 3.8 },
-                "756": { name: "Switzerland", value: 43675040, sharePct: 3.4 },
-                "156": { name: "China", value: 41105920, sharePct: 3.2 },
-                "036": { name: "Australia", value: 28260320, sharePct: 2.2 },
-                "528": { name: "Netherlands", value: 24406640, sharePct: 1.9 },
-                "410": { name: "South Korea", value: 21837520, sharePct: 1.7 },
-                "158": { name: "Taiwan", value: 19268400, sharePct: 1.5 },
-                "356": { name: "India", value: 15414720, sharePct: 1.2 },
-                "752": { name: "Sweden", value: 11561040, sharePct: 0.9 },
-                "578": { name: "Norway", value: 10276480, sharePct: 0.8 },
-                "724": { name: "Spain", value: 7707360, sharePct: 0.6 },
-                "380": { name: "Italy", value: 7707360, sharePct: 0.6 },
-                "208": { name: "Denmark", value: 5138240, sharePct: 0.4 },
-                "076": { name: "Brazil", value: 3853680, sharePct: 0.3 },
-                "372": { name: "Ireland", value: 2569120, sharePct: 0.2 },
-                "056": { name: "Belgium", value: 1284560, sharePct: 0.1 },
-                "484": { name: "Mexico", value: 1284560, sharePct: 0.1 },
-                "682": { name: "Saudi Arabia", value: 642280, sharePct: 0.05 },
-                "784": { name: "United Arab Emirates", value: 642280, sharePct: 0.05 }
+                "840": { name: "United States", value: 2010675000, sharePct: 41.5 },
+                "392": { name: "Japan", value: 542640000, sharePct: 11.2 },
+                "356": { name: "India", value: 426360000, sharePct: 8.8 },
+                "756": { name: "Switzerland", value: 358530000, sharePct: 7.4 },
+                "826": { name: "United Kingdom", value: 305235000, sharePct: 6.3 },
+                "276": { name: "Germany", value: 237405000, sharePct: 4.9 },
+                "250": { name: "France", value: 184110000, sharePct: 3.8 },
+                "156": { name: "China", value: 155040000, sharePct: 3.2 },
+                "124": { name: "Canada", value: 121125000, sharePct: 2.5 },
+                "036": { name: "Australia", value: 106590000, sharePct: 2.2 },
+                "528": { name: "Netherlands", value: 77520000, sharePct: 1.6 },
+                "410": { name: "South Korea", value: 67830000, sharePct: 1.4 },
+                "158": { name: "Taiwan", value: 62985000, sharePct: 1.3 },
+                "784": { name: "United Arab Emirates", value: 43605000, sharePct: 0.9 },
+                "752": { name: "Sweden", value: 33915000, sharePct: 0.7 },
+                "578": { name: "Norway", value: 29070000, sharePct: 0.6 },
+                "076": { name: "Brazil", value: 24225000, sharePct: 0.5 },
+                "724": { name: "Spain", value: 19380000, sharePct: 0.4 },
+                "380": { name: "Italy", value: 14535000, sharePct: 0.3 },
+                "208": { name: "Denmark", value: 9690000, sharePct: 0.2 },
+                "682": { name: "Saudi Arabia", value: 9690000, sharePct: 0.2 },
+                "372": { name: "Ireland", value: 4845000, sharePct: 0.1 }
             },
             topCountries: [
-                { iso: "840", code: "US", name: "United States", value: 642280000 },
-                { iso: "392", code: "JP", name: "Japan", value: 115610400 },
-                { iso: "826", code: "GB", name: "United Kingdom", value: 89919200 },
-                { iso: "276", code: "DE", name: "Germany", value: 77073600 },
-                { iso: "250", code: "FR", name: "France", value: 64228000 }
+                { iso: "840", code: "US", name: "United States", value: 2010675000 },
+                { iso: "392", code: "JP", name: "Japan", value: 542640000 },
+                { iso: "356", code: "IN", name: "India", value: 426360000 },
+                { iso: "756", code: "CH", name: "Switzerland", value: 358530000 },
+                { iso: "826", code: "GB", name: "United Kingdom", value: 305235000 }
             ],
-            // Drill-down holdings list per asset class card
+            // 2050 Drill-down holdings list per asset class card
             assetHoldings: {
                 equities: {
                     entityColLabel: "Company",
                     categoryColLabel: "Sector",
                     weightColLabel: "Weight",
                     rows: [
-                        { name: "NVIDIA Corp", value: 82400000, sector: "Technology", weightPct: 6.41, country: "United States" },
-                        { name: "Microsoft Corp", value: 76150000, sector: "Technology", weightPct: 5.93, country: "United States" },
-                        { name: "Apple Inc", value: 71800000, sector: "Technology", weightPct: 5.59, country: "United States" },
-                        { name: "Alphabet Inc", value: 54900000, sector: "Technology", weightPct: 4.27, country: "United States" },
-                        { name: "Amazon.com Inc", value: 49200000, sector: "Consumer Discretionary", weightPct: 3.83, country: "United States" },
-                        { name: "Taiwan Semiconductor Manufacturing Co Ltd", value: 41600000, sector: "Technology", weightPct: 3.24, country: "Taiwan" },
-                        { name: "Meta Platforms Inc", value: 36800000, sector: "Technology", weightPct: 2.86, country: "United States" },
-                        { name: "Broadcom Inc", value: 33400000, sector: "Technology", weightPct: 2.60, country: "United States" },
-                        { name: "Eli Lilly and Co", value: 28900000, sector: "Health Care", weightPct: 2.25, country: "United States" },
-                        { name: "ASML Holding NV", value: 25700000, sector: "Technology", weightPct: 2.00, country: "Netherlands" },
-                        { name: "Berkshire Hathaway Inc", value: 23400000, sector: "Financials", weightPct: 1.82, country: "United States" },
-                        { name: "JPMorgan Chase & Co", value: 21800000, sector: "Financials", weightPct: 1.70, country: "United States" },
-                        { name: "Novo Nordisk A/S", value: 19600000, sector: "Health Care", weightPct: 1.53, country: "Denmark" },
-                        { name: "Visa Inc", value: 18100000, sector: "Financials", weightPct: 1.41, country: "United States" },
-                        { name: "Nestle SA", value: 16400000, sector: "Consumer Staples", weightPct: 1.28, country: "Switzerland" },
-                        { name: "Samsung Electronics Co Ltd", value: 14800000, sector: "Telecommunications", weightPct: 1.15, country: "South Korea" },
-                        { name: "Exxon Mobil Corp", value: 13200000, sector: "Energy", weightPct: 1.03, country: "United States" },
-                        { name: "Roche Holding AG", value: 11900000, sector: "Health Care", weightPct: 0.93, country: "Switzerland" },
-                        { name: "LVMH Moet Hennessy Louis Vuitton", value: 10500000, sector: "Consumer Discretionary", weightPct: 0.82, country: "France" },
-                        { name: "Toyota Motor Corp", value: 9400000, sector: "Consumer Discretionary", weightPct: 0.73, country: "Japan" }
+                        { name: "NVIDIA Autonomous Systems", value: 328400000, sector: "AI Compute & Silicon", weightPct: 6.78, country: "United States" },
+                        { name: "Microsoft Quantum Cloud Corp", value: 286500000, sector: "Cloud & Intelligence", weightPct: 5.91, country: "United States" },
+                        { name: "TSMC Photonics Foundry", value: 234200000, sector: "Semiconductors", weightPct: 4.83, country: "Taiwan" },
+                        { name: "Alphabet DeepMind Holdings", value: 212800000, sector: "Frontier AI", weightPct: 4.39, country: "United States" },
+                        { name: "Roche Bio-Longevity AG", value: 184600000, sector: "Genomics & Longevity", weightPct: 3.81, country: "Switzerland" },
+                        { name: "Apple Spatial Robotics Inc", value: 171400000, sector: "Consumer Robotics", weightPct: 3.54, country: "United States" },
+                        { name: "Keyence & Fanuc Robotics Group", value: 156800000, sector: "Industrial Automation", weightPct: 3.24, country: "Japan" },
+                        { name: "ASML Hyper-EUV Systems NV", value: 148900000, sector: "Lithography", weightPct: 3.07, country: "Netherlands" },
+                        { name: "Reliance Digital & Energy Grid", value: 142500000, sector: "Digital Infrastructure", weightPct: 2.94, country: "India" },
+                        { name: "Eli Lilly Metabolic Therapeutics", value: 134100000, sector: "Health Care", weightPct: 2.77, country: "United States" },
+                        { name: "Amazon Orbital Logistics Inc", value: 126400000, sector: "Global Logistics", weightPct: 2.61, country: "United States" },
+                        { name: "Toyota Solid-State Mobility", value: 112700000, sector: "Autonomous Mobility", weightPct: 2.33, country: "Japan" },
+                        { name: "Berkshire Permanent Holdings", value: 108200000, sector: "Financials & Energy", weightPct: 2.23, country: "United States" },
+                        { name: "Tata Autonomous Industrial", value: 98400000, sector: "Advanced Manufacturing", weightPct: 2.03, country: "India" },
+                        { name: "Novo Nordisk Neuro-Bio A/S", value: 91200000, sector: "Health Care", weightPct: 1.88, country: "Denmark" },
+                        { name: "Siemens Autonomous Grid SE", value: 84600000, sector: "Energy Systems", weightPct: 1.75, country: "Germany" },
+                        { name: "LVMH Heritage Maison SA", value: 78900000, sector: "Global Luxury", weightPct: 1.63, country: "France" },
+                        { name: "Sony Interactive Media Corp", value: 72400000, sector: "Spatial Media", weightPct: 1.49, country: "Japan" }
                     ]
                 },
                 fixed_income: {
@@ -132,18 +161,15 @@
                     categoryColLabel: "Instrument",
                     weightColLabel: "Weight",
                     rows: [
-                        { name: "United States Treasury", value: 108500000, sector: "Government Bonds", weightPct: 8.45, country: "United States" },
-                        { name: "Federal Republic of Germany", value: 34200000, sector: "Government Bonds", weightPct: 2.66, country: "Germany" },
-                        { name: "Government of Japan", value: 31800000, sector: "Government Bonds", weightPct: 2.48, country: "Japan" },
-                        { name: "United Kingdom Gilt", value: 24600000, sector: "Government Bonds", weightPct: 1.92, country: "United Kingdom" },
-                        { name: "French Republic OAT", value: 19400000, sector: "Government Bonds", weightPct: 1.51, country: "France" },
-                        { name: "European Investment Bank", value: 14800000, sector: "Supranational", weightPct: 1.15, country: "Luxembourg" },
-                        { name: "Government of Canada", value: 11900000, sector: "Government Bonds", weightPct: 0.93, country: "Canada" },
-                        { name: "Swiss Confederation", value: 8600000, sector: "Government Bonds", weightPct: 0.67, country: "Switzerland" },
-                        { name: "Apple Inc Senior Notes", value: 6400000, sector: "Corporate Credit", weightPct: 0.50, country: "United States" },
-                        { name: "Microsoft Corp Notes", value: 5200000, sector: "Corporate Credit", weightPct: 0.40, country: "United States" },
-                        { name: "Australian Government", value: 4100000, sector: "Government Bonds", weightPct: 0.32, country: "Australia" },
-                        { name: "Kingdom of Norway", value: 2826720, sector: "Government Bonds", weightPct: 0.22, country: "Norway" }
+                        { name: "United States Treasury (2060 TIPS)", value: 284000000, sector: "Sovereign Inflation-Linked", weightPct: 5.86, country: "United States" },
+                        { name: "Swiss Confederation Perpetuals", value: 142500000, sector: "Sovereign AAA", weightPct: 2.94, country: "Switzerland" },
+                        { name: "Government of Japan Green JGBs", value: 128600000, sector: "Sovereign Green Bonds", weightPct: 2.65, country: "Japan" },
+                        { name: "Republic of India Infrastructure Bonds", value: 94200000, sector: "Sovereign Development", weightPct: 1.94, country: "India" },
+                        { name: "Federal Republic of Germany Bunds", value: 78400000, sector: "Sovereign AAA", weightPct: 1.62, country: "Germany" },
+                        { name: "United Kingdom Sovereign Gilts", value: 64800000, sector: "Sovereign Bonds", weightPct: 1.34, country: "United Kingdom" },
+                        { name: "European Clean Grid Bank", value: 48200000, sector: "Supranational", weightPct: 0.99, country: "Luxembourg" },
+                        { name: "Kingdom of Norway Sovereign Notes", value: 34600000, sector: "Sovereign AAA", weightPct: 0.71, country: "Norway" },
+                        { name: "UAE Sovereign Transition Sukuk", value: 25870000, sector: "Sovereign Credit", weightPct: 0.53, country: "United Arab Emirates" }
                     ]
                 },
                 real_estate: {
@@ -151,15 +177,14 @@
                     categoryColLabel: "Segment",
                     weightColLabel: "Weight",
                     rows: [
-                        { name: "550 Madison Commercial Tower", value: 24800000, sector: "Office", weightPct: 1.93, country: "United States" },
-                        { name: "St. James's Square Core", value: 16400000, sector: "Office", weightPct: 1.28, country: "United Kingdom" },
-                        { name: "Marunouchi Logistics Hub", value: 12900000, sector: "Logistics", weightPct: 1.00, country: "Japan" },
-                        { name: "Rue Saint-Honore Flagship", value: 9800000, sector: "Retail", weightPct: 0.76, country: "France" },
-                        { name: "Zurich Bahnhofstrasse Block", value: 8200000, sector: "Mixed-Use", weightPct: 0.64, country: "Switzerland" },
-                        { name: "Frankfurt Taunusanlage Plaza", value: 6900000, sector: "Office", weightPct: 0.54, country: "Germany" },
-                        { name: "Amsterdam Zuidas Park", value: 5400000, sector: "Logistics", weightPct: 0.42, country: "Netherlands" },
-                        { name: "Toronto Bay Street Holdings", value: 3800000, sector: "Office", weightPct: 0.30, country: "Canada" },
-                        { name: "Sydney Harbour Precinct", value: 3003760, sector: "Mixed-Use", weightPct: 0.23, country: "Australia" }
+                        { name: "Hudson Yards Zero-Carbon Tower", value: 96400000, sector: "Prime Commercial", weightPct: 1.99, country: "United States" },
+                        { name: "Otemachi Tokyo Vertical District", value: 82600000, sector: "Mixed-Use Core", weightPct: 1.70, country: "Japan" },
+                        { name: "Zurich Paradeplatz Heritage Block", value: 68400000, sector: "Flagship Office", weightPct: 1.41, country: "Switzerland" },
+                        { name: "Mayfair St. James's Estate", value: 58900000, sector: "Heritage Core", weightPct: 1.22, country: "United Kingdom" },
+                        { name: "Mumbai BKC AI Campus", value: 51200000, sector: "Life Science & Tech", weightPct: 1.06, country: "India" },
+                        { name: "Paris Place Vendome Precinct", value: 44800000, sector: "Luxury Retail", weightPct: 0.92, country: "France" },
+                        { name: "Frankfurt Mainhattan Logistics Hub", value: 38900000, sector: "Automated Logistics", weightPct: 0.80, country: "Germany" },
+                        { name: "Sydney Barangaroo Waterfront", value: 33610000, sector: "Mixed-Use Core", weightPct: 0.69, country: "Australia" }
                     ]
                 },
                 infrastructure: {
@@ -167,13 +192,13 @@
                     categoryColLabel: "Technology",
                     weightColLabel: "Weight",
                     rows: [
-                        { name: "Hornsea Offshore Wind Array", value: 11200000, sector: "Offshore Wind", weightPct: 0.87, country: "United Kingdom" },
-                        { name: "Borkum Riffgrund Offshore", value: 8400000, sector: "Offshore Wind", weightPct: 0.65, country: "Germany" },
-                        { name: "Mojave Utility Solar Reserve", value: 6800000, sector: "Solar PV", weightPct: 0.53, country: "United States" },
-                        { name: "North Sea Grid Interconnector", value: 5200000, sector: "Transmission", weightPct: 0.40, country: "Norway" },
-                        { name: "Iberian Wind Corridor", value: 4100000, sector: "Onshore Wind", weightPct: 0.32, country: "Spain" },
-                        { name: "Kyushu Geothermal Grid", value: 3600000, sector: "Geothermal", weightPct: 0.28, country: "Japan" },
-                        { name: "Alberta Grid Storage", value: 3090480, sector: "Battery Storage", weightPct: 0.24, country: "Canada" }
+                        { name: "Helios-IV Commercial Fusion Plant", value: 84200000, sector: "Compact Fusion", weightPct: 1.74, country: "United States" },
+                        { name: "North Sea HVDC Super-Grid", value: 66800000, sector: "Subsea Transmission", weightPct: 1.38, country: "United Kingdom" },
+                        { name: "Hokkaido Deep Geothermal Reserve", value: 54600000, sector: "Baseload Geothermal", weightPct: 1.13, country: "Japan" },
+                        { name: "Rajasthan Giga-Solar & Storage", value: 48900000, sector: "Solar + Solid-State", weightPct: 1.01, country: "India" },
+                        { name: "Alpine Pumped-Hydro Reserve", value: 41200000, sector: "Hydro Storage", weightPct: 0.85, country: "Switzerland" },
+                        { name: "Atacama & Mojave Sovereign Compute", value: 34800000, sector: "Green AI Data Center", weightPct: 0.72, country: "United States" },
+                        { name: "Nordic Green Hydrogen Corridor", value: 28030000, sector: "Clean Hydrogen", weightPct: 0.58, country: "Norway" }
                     ]
                 }
             }
@@ -1828,6 +1853,133 @@
             .header-right { gap: 10px; }
         }
 
+
+        /* ===== 6 New Enhancements: Letter Tabs, Monthly Matrix, Privacy & Vault Dark, Drawdown ===== */
+        /* Feature 1: Partner Letter Tabs */
+        .ov-letter-tabs {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 0 32px;
+            border-bottom: 1px solid rgba(44, 58, 48, 0.12);
+            flex-shrink: 0;
+        }
+        .ov-letter-tab {
+            background: transparent;
+            border: none;
+            border-bottom: 1.5px solid transparent;
+            padding: 12px 0 10px;
+            font-family: 'Roboto', sans-serif;
+            font-size: 10.5px;
+            font-weight: 500;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--deep-muted);
+            cursor: pointer;
+            transition: color 0.16s ease, border-color 0.16s ease;
+        }
+        .ov-letter-tab:hover { color: var(--ink); }
+        .ov-letter-tab.is-active {
+            color: var(--ink);
+            border-bottom-color: var(--gold);
+        }
+        .ov-letter-panel[hidden] { display: none; }
+        .ov-gov-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px 20px;
+            margin: 18px 0 24px;
+            padding: 16px 0;
+            border-top: 1px solid rgba(44, 58, 48, 0.14);
+            border-bottom: 1px solid rgba(44, 58, 48, 0.14);
+        }
+        .ov-gov-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .ov-gov-k {
+            font-size: 9.5px;
+            font-weight: 500;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--deep-muted);
+        }
+        .ov-gov-v {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--ink);
+        }
+        .ov-gov-note {
+            font-size: 11px;
+            color: var(--gold-text);
+        }
+
+        /* Feature 2: Monthly Returns Heatmap Matrix inside Chart View */
+        .ov-monthly-wrap {
+            flex: 1;
+            min-height: 0;
+            overflow: auto;
+            padding: 20px 0 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .ov-monthly-wrap[hidden],
+        .stage[hidden] { display: none; }
+        .ov-monthly-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 4px;
+            text-align: center;
+        }
+        .ov-monthly-table thead th {
+            padding: 8px 4px;
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--deep-muted);
+        }
+        .ov-monthly-table tbody th {
+            padding: 10px 8px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--ink);
+            white-space: nowrap;
+        }
+        .ov-monthly-cell {
+            padding: 12px 6px;
+            font-size: 11.5px;
+            font-weight: 500;
+            border: 1px solid rgba(44, 58, 48, 0.08);
+            transition: border-color 0.15s ease, transform 0.15s ease;
+            white-space: nowrap;
+        }
+        .ov-monthly-cell:hover {
+            border-color: var(--gold);
+        }
+        .ov-monthly-cell.is-empty {
+            background: rgba(44, 58, 48, 0.03);
+            color: var(--deep-muted);
+            font-weight: 400;
+        }
+        .ov-monthly-cell.is-ytd {
+            font-weight: 600;
+            border-left: 1.5px solid var(--gold);
+        }
+        .ov-monthly-caption {
+            font-size: 11px;
+            color: var(--deep-muted);
+            letter-spacing: 0.04em;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+
     </style>
 </head>
 <body>
@@ -1847,11 +1999,6 @@
                 <svg id="ov-sound-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
                 <span class="btn-label-hide-sm" id="ov-sound-label">Tick Off</span>
             </button>
-            <span class="header-sep" aria-hidden="true"></span>
-            <div class="live-status" aria-label="Live valuation">
-                <span class="live-dot-container"><span class="live-dot"></span></span>
-                <span>Live Valuation</span>
-            </div>
         </div>
     </div>
 </header>
@@ -1893,6 +2040,10 @@
                                 <span id="ov-scale-arrow" aria-hidden="true">&#9662;</span>
                             </button>
                             <div class="ov-scale-box" id="ov-scale-box" hidden>
+                                <div class="ov-scale-item">
+                                    <span class="ov-scale-k">Since Session Opened</span>
+                                    <span class="ov-scale-v font-mono" id="ov-scale-session" style="color:#3e6b4e;">+$0.00</span>
+                                </div>
                                 <div class="ov-scale-item">
                                     <span class="ov-scale-k">24K Gold Bullion</span>
                                     <span class="ov-scale-v font-mono" id="ov-scale-gold">--</span>
@@ -1957,7 +2108,7 @@
                     <div class="ov-side-card">
                         <div class="ov-side-head">
                             <h2 class="ov-section-kicker" style="margin:0;">Top 5 Countries</h2>
-                            <span class="ov-side-subtitle" id="ov-countries-asof">As of June 30, 2026</span>
+                            <span class="ov-side-subtitle" id="ov-countries-asof">As of November 30, 2050</span>
                         </div>
                         <div class="ov-country-list" id="ov-country-list"></div>
                     </div>
@@ -2019,17 +2170,12 @@
                     </div>
                 </div>
                 <div class="ov-chart-controls-right">
-                    <div class="ov-proj-group" id="ov-proj-toggle" role="group" aria-label="Compounding projection horizon">
-                        <span class="ov-proj-label">Projection</span>
-                        <button type="button" class="ov-proj-btn is-active" data-proj-years="0" aria-pressed="true">Live</button>
-                        <button type="button" class="ov-proj-btn" data-proj-years="1" aria-pressed="false">+1Y</button>
-                        <button type="button" class="ov-proj-btn" data-proj-years="3" aria-pressed="false">+3Y</button>
-                        <button type="button" class="ov-proj-btn" data-proj-years="5" aria-pressed="false">+5Y</button>
-                    </div>
                     <div class="ov-chart-mode-toggle" id="ov-chart-mode-toggle" role="group" aria-label="Chart display mode">
                         <button type="button" class="ov-chart-mode-btn is-active" data-chart-mode="candle" aria-pressed="true">Candlestick</button>
                         <span class="ov-chart-mode-sep" aria-hidden="true"></span>
                         <button type="button" class="ov-chart-mode-btn" data-chart-mode="curve" aria-pressed="false">NAV Curve</button>
+                        <span class="ov-chart-mode-sep" aria-hidden="true"></span>
+                        <button type="button" class="ov-chart-mode-btn" data-chart-mode="monthly" aria-pressed="false">Monthly</button>
                     </div>
                 </div>
             </div>
@@ -2045,7 +2191,7 @@
                     <span class="ov-kpi-k">Annualized (CAGR)</span>
                     <div class="ov-kpi-v-row">
                         <span class="ov-kpi-v font-mono" id="ov-kpi-cagr">+0.00%</span>
-                        <span class="ov-kpi-sub font-mono" id="ov-kpi-proj-target">Live Horizon</span>
+                        <span class="ov-kpi-sub font-mono" id="ov-kpi-proj-target">Since 2026</span>
                     </div>
                 </div>
                 <div class="ov-kpi-cell">
@@ -2070,6 +2216,13 @@
                                 aria-label="Roche Capital Group Total Assets USD performance candle chart"></canvas>
                     </div>
                 </div>
+                <div class="ov-monthly-wrap" id="ov-monthly-wrap" hidden>
+                    <table class="ov-monthly-table" id="ov-monthly-table"></table>
+                    <div class="ov-monthly-caption">
+                        <span>Monthly Mark-to-Market Net Returns (USD Base &middot; Inception to Live Valuation)</span>
+                        <span class="font-mono">Green: Positive &middot; Terracotta: Drawdown &middot; Right Column: YTD Compounded</span>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -2078,7 +2231,7 @@
 
 <!-- Footer -->
 <footer class="z50">
-    <span>&copy; 2026 <span class="accent">Roche Capital Group</span>. All rights reserved.</span>
+    <span>&copy; 2050 <span class="accent">Roche Capital Group</span>. All rights reserved.</span>
     <span class="footer-time font-mono" id="utc-clock"></span>
 </footer>
 
@@ -2089,21 +2242,69 @@
         <span class="ov-letter-kicker">Partner Memorandum &middot; Private Circulation</span>
         <button type="button" class="ov-letter-close" id="ov-letter-close" aria-label="Close partner letter">&times;</button>
     </div>
+    <div class="ov-letter-tabs" id="ov-letter-tabs" role="tablist" aria-label="Partner Memorandum Sections">
+        <button type="button" class="ov-letter-tab is-active" role="tab" data-letter-tab="letter" aria-selected="true">Letter</button>
+        <button type="button" class="ov-letter-tab" role="tab" data-letter-tab="governance" aria-selected="false">Governance &amp; Risk</button>
+    </div>
     <div class="ov-letter-body">
-        <div class="ov-letter-date">2026 Annual Letter &middot; Zurich &amp; Tokyo</div>
-        <h2 class="ov-letter-title font-display" id="ov-letter-title">Disciplined Capital. Compounding Conviction.</h2>
+        <div class="ov-letter-panel" id="ov-letter-panel-letter">
+        <div class="ov-letter-date">2050 Annual Letter &middot; Zurich &amp; Tokyo</div>
+        <h2 class="ov-letter-title font-display" id="ov-letter-title">Twenty-Four Years of Compounding Conviction.</h2>
         <p>Dear Partners,</p>
-        <p>Our mandate at Roche Capital Group remains unchanged: to preserve purchasing power across economic regimes while compounding permanent capital at an institutional edge. Every position in our global ledger is sized not for quarterly optics, but for multi-year structural inevitability.</p>
+        <p>As we close our twenty-fourth year since inception in 2026, Roche Capital Group's permanent capital base has compounded from $99.5 million to over $4.84 billion across 34 sovereign jurisdictions. Through multiple monetary cycles and technological transitions, our core discipline has never wavered: own irreplaceable productive assets and let time do the heavy lifting.</p>
         <blockquote class="ov-letter-quote">&ldquo;Volatility is not the enemy of permanent capital; permanent impairment is. Our discipline is measured in decades, audited every second.&rdquo;</blockquote>
         <div class="ov-letter-pillars">
-            <div class="ov-letter-pillar"><strong>I. Concentrated Quality Equities (68.4%)</strong> &mdash; Ownership in durable global compounders with wide moats, fortress balance sheets, and pricing power across 22 jurisdictions.</div>
-            <div class="ov-letter-pillar"><strong>II. Sovereign Liquidity &amp; Credit (21.2%)</strong> &mdash; High-grade sovereign fixed income anchoring dry powder and asymmetric optionality during market dislocations.</div>
-            <div class="ov-letter-pillar"><strong>III. Real Assets &amp; Energy Transition (10.4%)</strong> &mdash; Direct prime commercial real estate and utility-scale renewable infrastructure generating inflation-linked cash flows.</div>
+            <div class="ov-letter-pillar"><strong>I. Frontier &amp; Quality Equities (64.2%)</strong> &mdash; Concentrated ownership across 318 global leaders in autonomous compute, robotics, longevity therapeutics, and precision industrials.</div>
+            <div class="ov-letter-pillar"><strong>II. Sovereign Liquidity &amp; Green Credit (18.6%)</strong> &mdash; AAA inflation-linked treasuries, Swiss perpetuals, and sovereign green bonds providing unencumbered dry powder.</div>
+            <div class="ov-letter-pillar"><strong>III. Prime Real Estate &amp; Baseload Clean Energy (17.2%)</strong> &mdash; Zero-carbon landmark districts alongside commercial fusion, deep geothermal, and subsea HVDC grid infrastructure.</div>
         </div>
-        <p>We continue to monitor real-time mark-to-market valuations across all 24 jurisdictions with strict risk parity and zero forced-liquidation leverage. Thank you for your enduring alignment and patience.</p>
+        <p>We continue to monitor real-time mark-to-market valuations across all 34 jurisdictions with strict risk parity and zero forced-liquidation leverage. Thank you for a quarter-century of enduring alignment and patience.</p>
         <div class="ov-letter-sign">
             Managing Partners
             <span>Roche Capital Group &middot; Investment Committee</span>
+        </div>
+        </div>
+        <div class="ov-letter-panel" id="ov-letter-panel-governance" hidden>
+            <div class="ov-letter-date">Institutional Charter &middot; Risk Framework</div>
+            <h2 class="ov-letter-title font-display">Governance &amp; Capital Safeguards</h2>
+            <p>Roche Capital Group operates under a permanent-capital governance framework designed to eliminate forced liquidation risk and align multi-decade compounding with sovereign-grade risk limits.</p>
+            <div class="ov-gov-grid">
+                <div class="ov-gov-item">
+                    <span class="ov-gov-k">Single-Issuer Cap</span>
+                    <span class="ov-gov-v font-mono">8.50% Max</span>
+                    <span class="ov-gov-note">Hard concentration ceiling</span>
+                </div>
+                <div class="ov-gov-item">
+                    <span class="ov-gov-k">Net Portfolio Leverage</span>
+                    <span class="ov-gov-v font-mono">0.00x</span>
+                    <span class="ov-gov-note">Unencumbered capital base</span>
+                </div>
+                <div class="ov-gov-item">
+                    <span class="ov-gov-k">Tier-1 Liquidity</span>
+                    <span class="ov-gov-v font-mono">82.8%</span>
+                    <span class="ov-gov-note">Public equities &amp; sovereign debt</span>
+                </div>
+                <div class="ov-gov-item">
+                    <span class="ov-gov-k">Inflation Hedge</span>
+                    <span class="ov-gov-v font-mono">17.2%</span>
+                    <span class="ov-gov-note">Direct real estate &amp; baseload energy</span>
+                </div>
+                <div class="ov-gov-item">
+                    <span class="ov-gov-k">Jurisdiction Breadth</span>
+                    <span class="ov-gov-v font-mono">34 Countries</span>
+                    <span class="ov-gov-note">Multi-sovereign diversification</span>
+                </div>
+                <div class="ov-gov-item">
+                    <span class="ov-gov-k">Valuation Cadence</span>
+                    <span class="ov-gov-v font-mono">Real-Time</span>
+                    <span class="ov-gov-note">Continuous mark-to-market NAV</span>
+                </div>
+            </div>
+            <div class="ov-letter-pillars">
+                <div class="ov-letter-pillar"><strong>Independent Custody</strong> &mdash; Portfolio assets are segregated across Tier-1 global custodians in Zurich, New York, London, and Tokyo with daily reconciliation.</div>
+                <div class="ov-letter-pillar"><strong>Drawdown Discipline</strong> &mdash; Sovereign fixed-income reserves automatically fund opportunistic equity deployment when peak-to-trough drawdowns exceed committee thresholds.</div>
+                <div class="ov-letter-pillar"><strong>Energy Transition Alignment</strong> &mdash; Direct infrastructure holdings target long-duration contracted cash flows across offshore wind, utility solar, and grid storage.</div>
+            </div>
         </div>
     </div>
 </aside>
@@ -2179,12 +2380,12 @@ function getTargetPriceAt(timestamp) {
 // ==========================================
 // 2. Deterministic Brownian-Bridge & Auto-Span Candlestick Engine
 // ==========================================
-let currentPrice = getTargetPriceAt(Date.now());
+let currentPrice = getTargetPriceAt(simNow());
 let chartCandles = [];
 let activeSpanMs = 86400000;
 let activeIntervalMs = 60000;
 let activeBarSigma = 0.003;
-let lastTickTime = Date.now();
+let lastTickTime = simNow();
 let liveJitter = 0; // Live jitter offset
 
 function getAutoSpanBounds(now) {
@@ -2317,7 +2518,7 @@ function updateActiveCandle(now) {
 
 // Transaction simulation ticker: gentle proportional live breathing around current target valuation
 function priceTick() {
-    const now = Date.now();
+    const now = simNow();
     lastTickTime = now;
     
     const baseFund = getTargetPriceAt(now);
@@ -2354,6 +2555,7 @@ let mouseX = -1;
 let mouseY = -1;
 let chartMode = 'candle';
 let projectionYears = 0;
+let showDrawdown = false;
 
 function getAnnualizedCagr() {
     if (!FULL_DATA || FULL_DATA.length < 2) return 0.12;
@@ -2528,8 +2730,13 @@ function draw() {
     const timelineTextColor = style.getPropertyValue('--deep-light').trim() || 'rgba(44, 58, 48, 0.5)';
     
     const chartW = Math.max(100, width - margin.left - margin.right);
-    const chartH = Math.max(60, height - margin.top - margin.bottom);
+    const fullChartH = Math.max(60, height - margin.top - margin.bottom);
+    const ddGap = showDrawdown ? 14 : 0;
+    const ddH = showDrawdown ? Math.max(46, Math.round(fullChartH * 0.20)) : 0;
+    const chartH = Math.max(60, fullChartH - ddH - ddGap);
     const baseY = margin.top + chartH;
+    const ddTop = baseY + ddGap;
+    const ddBottom = ddTop + ddH;
     
     // Full-span edge-to-edge rendering: candles span from earliest date (left) to latest/live time (right)
     const visibleCandles = chartCandles;
@@ -2657,7 +2864,7 @@ function draw() {
         ctx.stroke();
 
         ctx.textAlign = align;
-        ctx.fillText(dateStr, drawX, baseY + 12);
+        ctx.fillText(dateStr, drawX, (showDrawdown ? ddBottom : baseY) + 10);
     });
     
     // Crisp subtle bottom baseline & left axis edge so bottom-left origin is anchored
@@ -2877,7 +3084,7 @@ function draw() {
         ctx.font = '500 10.5px "Roboto", sans-serif';
         ctx.textAlign = 'right';
         ctx.textBaseline = 'top';
-        ctx.fillText(`${endYear} (Est.)`, width - margin.right, baseY + 12);
+        ctx.fillText(`${endYear} (Est.)`, width - margin.right, (showDrawdown ? ddBottom : baseY) + 10);
         ctx.restore();
     }
 
@@ -2903,6 +3110,76 @@ function draw() {
     ctx.textBaseline = 'middle';
     ctx.fillText(liveBadgeText, axisCenterX, yLive);
     
+    // 5B. Underwater Drawdown Strip (Feature 5)
+    let ddSeries = null;
+    if (showDrawdown && visibleCandles.length > 1) {
+        ddSeries = new Array(visibleCandles.length);
+        let peak = visibleCandles[0].high;
+        let maxDd = 0.0001;
+        for (let i = 0; i < visibleCandles.length; i++) {
+            if (visibleCandles[i].high > peak) peak = visibleCandles[i].high;
+            const dd = peak > 0 ? Math.max(0, (peak - visibleCandles[i].low) / peak) : 0;
+            ddSeries[i] = dd;
+            if (dd > maxDd) maxDd = dd;
+        }
+        const ddScaleMax = Math.max(0.005, maxDd * 1.18);
+        const isDark = document.body.classList.contains('is-vault-dark');
+
+        // 0% top baseline of underwater zone
+        ctx.strokeStyle = isDark ? 'rgba(236, 232, 222, 0.16)' : 'rgba(44, 58, 48, 0.16)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(margin.left, Math.floor(ddTop) + 0.5);
+        ctx.lineTo(width - margin.right, Math.floor(ddTop) + 0.5);
+        ctx.stroke();
+
+        // Subtle bottom boundary of underwater zone
+        ctx.strokeStyle = isDark ? 'rgba(236, 232, 222, 0.08)' : 'rgba(44, 58, 48, 0.08)';
+        ctx.beginPath();
+        ctx.moveTo(margin.left, Math.floor(ddBottom) + 0.5);
+        ctx.lineTo(width - margin.right, Math.floor(ddBottom) + 0.5);
+        ctx.stroke();
+
+        // Underwater terracotta area fill
+        ctx.beginPath();
+        ctx.moveTo(margin.left, ddTop);
+        for (let i = 0; i < ddSeries.length; i++) {
+            const x = margin.left + i * candleSpace + candleW / 2;
+            const y = ddTop + (ddSeries[i] / ddScaleMax) * ddH;
+            ctx.lineTo(x, y);
+        }
+        const lastX = margin.left + (ddSeries.length - 1) * candleSpace + candleW / 2;
+        ctx.lineTo(lastX, ddTop);
+        ctx.closePath();
+        ctx.fillStyle = isDark ? 'rgba(223, 119, 104, 0.24)' : 'rgba(166, 66, 52, 0.18)';
+        ctx.fill();
+
+        // Underwater stroke
+        ctx.beginPath();
+        for (let i = 0; i < ddSeries.length; i++) {
+            const x = margin.left + i * candleSpace + candleW / 2;
+            const y = ddTop + (ddSeries[i] / ddScaleMax) * ddH;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = isDark ? '#df7768' : '#a64234';
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+
+        // Labels on right margin + subtle kicker on left
+        ctx.font = '9.5px "Roboto", sans-serif';
+        ctx.fillStyle = isDark ? 'rgba(223, 119, 104, 0.9)' : 'rgba(166, 66, 52, 0.85)';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('UNDERWATER DRAWDOWN', margin.left + 4, ddTop + 3);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = gridTextColor;
+        ctx.fillText('0.0%', axisCenterX, ddTop + 4);
+        ctx.fillStyle = isDark ? '#df7768' : '#a64234';
+        ctx.fillText(`-${(maxDd * 100).toFixed(2)}%`, axisCenterX, ddBottom - 4);
+    }
+
     // 6. Handle hover interactions
     let statsCandle = visibleCandles[visibleCandles.length - 1];
     let isHoveringActive = false;
@@ -2953,16 +3230,27 @@ function draw() {
         const timeBadgeW = ctx.measureText(timeStr).width + 12;
         const timeBadgeH = 18;
         const timeBadgeX = Math.max(margin.left, Math.min(width - margin.right - timeBadgeW, hoverX - timeBadgeW / 2));
+        const timeBadgeY = (showDrawdown ? ddBottom : baseY) + 2;
         ctx.fillStyle = badgeBgColor;
-        ctx.fillRect(timeBadgeX, baseY + 2, timeBadgeW, timeBadgeH);
+        ctx.fillRect(timeBadgeX, timeBadgeY, timeBadgeW, timeBadgeH);
         ctx.fillStyle = badgeTextColor;
-        ctx.fillText(timeStr, timeBadgeX + timeBadgeW / 2, baseY + 2 + timeBadgeH / 2);
+        ctx.fillText(timeStr, timeBadgeX + timeBadgeW / 2, timeBadgeY + timeBadgeH / 2);
+        if (showDrawdown && ddSeries && hoverIndex >= 0 && hoverIndex < ddSeries.length) {
+            const ddPctStr = `DD -${(ddSeries[hoverIndex] * 100).toFixed(2)}%`;
+            ctx.fillStyle = '#a64234';
+            ctx.fillRect(width - margin.right + 2, ddTop + ddH / 2 - 9, badgeW, 18);
+            ctx.fillStyle = '#f5f3ee';
+            ctx.font = '9.5px "Roboto", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(ddPctStr, axisCenterX, ddTop + ddH / 2);
+        }
     }
 }
 
 // Build full-width auto-timeframe candlesticks with GARCH volatility clustering & realistic price action
 function buildAutoCandles(nowTs) {
-    const now = nowTs || Date.now();
+    const now = nowTs || simNow();
     const { start, end } = getAutoSpanBounds(now);
     const count = getTargetCandleCount();
     const totalSpan = Math.max(60000, end - start);
@@ -3065,7 +3353,7 @@ const chartRateEl = document.getElementById('ov-chart-rate-ticker');
 function updateTicker() {
     if (document.hidden) { requestAnimationFrame(updateTicker); return; }
 
-    const now = Date.now();
+    const now = simNow();
     let valuePerSecond = 0;
 
     for (let i = 0; i < FULL_DATA.length - 1; i++) {
@@ -3154,7 +3442,7 @@ requestAnimationFrame(frame);
 function updateUtcClock() {
     const el = document.getElementById('utc-clock');
     if (!el) return;
-    const now = new Date();
+    const now = new Date(simNow());
     const pad = n => String(n).padStart(2, '0');
     const y = now.getUTCFullYear();
     const m = pad(now.getUTCMonth() + 1);
@@ -3219,7 +3507,7 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
     }
 
     // 2. Render 4 Asset Class Columns (Pure typographic ledger + hairline share bar)
-    const liveInitialTotal = typeof getTargetPriceAt === 'function' ? getTargetPriceAt(Date.now()) : cfg.totalMarketValue;
+    const liveInitialTotal = typeof getTargetPriceAt === 'function' ? getTargetPriceAt(simNow()) : cfg.totalMarketValue;
     const cardsGrid = document.getElementById('ov-cards-grid');
     if (cardsGrid) {
         cardsGrid.innerHTML = cfg.assetClasses.map((item, idx) => `
@@ -3330,7 +3618,7 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
             pathEl.addEventListener('pointerenter', (e) => {
                 if (ttName) ttName.textContent = displayName;
                 if (ttVal) {
-                    const liveBase = typeof getTargetPriceAt === 'function' ? getTargetPriceAt(Date.now()) : cfg.totalMarketValue;
+                    const liveBase = typeof getTargetPriceAt === 'function' ? getTargetPriceAt(simNow()) : cfg.totalMarketValue;
                     ttVal.textContent = entry
                         ? `${fmtMoney(liveBase * entry.sharePct / 100)} ${cfg.currency} (${entry.sharePct}%)`
                         : 'No current allocation';
@@ -3547,7 +3835,7 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
         sortKey = 'value';
         sortDir = 'desc';
 
-        const liveNow = typeof getTargetPriceAt === 'function' ? getTargetPriceAt(Date.now()) : cfg.totalMarketValue;
+        const liveNow = typeof getTargetPriceAt === 'function' ? getTargetPriceAt(simNow()) : cfg.totalMarketValue;
         if (detailEyebrow) detailEyebrow.textContent = assetMeta.label;
         if (detailValue) detailValue.textContent = fmtMoney(liveNow * assetMeta.sharePct / 100);
         if (detailUnit) detailUnit.textContent = cfg.currency;
@@ -3648,22 +3936,95 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
             }
         });
     }
+    const chartStageEl = document.getElementById('chart-stage');
+    const monthlyWrapEl = document.getElementById('ov-monthly-wrap');
+    const monthlyTableEl = document.getElementById('ov-monthly-table');
+
+    function renderMonthlyMatrix() {
+        if (!monthlyTableEl || !FULL_DATA || FULL_DATA.length === 0) return;
+        const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        const startTs = FULL_DATA[0].timestamp;
+        const nowTs = simNow();
+        const startDate = new Date(startTs);
+        const nowDate = new Date(nowTs);
+        const startYear = Math.max(startDate.getFullYear(), nowDate.getFullYear() - 9);
+        const endYear = nowDate.getFullYear();
+        const isDarkM = document.body.classList.contains('is-vault-dark');
+
+        let theadHtml = '<thead><tr><th style="text-align:left;">Year</th>'
+            + MONTHS.map(m => `<th>${m}</th>`).join('')
+            + '<th>YTD</th></tr></thead>';
+
+        let tbodyHtml = '<tbody>';
+        for (let y = endYear; y >= startYear; y--) {
+            let rowCells = '';
+            let ytdFactor = 1;
+            let hasAny = false;
+            for (let m = 0; m < 12; m++) {
+                const mStart = new Date(y, m, 1).getTime();
+                const mEnd = new Date(y, m + 1, 1).getTime();
+                if (mEnd <= startTs || mStart > nowTs) {
+                    rowCells += '<td class="ov-monthly-cell is-empty font-mono">&mdash;</td>';
+                    continue;
+                }
+                const effStart = Math.max(mStart, startTs);
+                const effEnd = Math.min(mEnd, nowTs);
+                const v0 = getTargetPriceAt(effStart);
+                const v1 = getTargetPriceAt(effEnd);
+                const ret = v0 > 0 ? (v1 - v0) / v0 : 0;
+                ytdFactor *= (1 + ret);
+                hasAny = true;
+                const pct = ret * 100;
+                const intensity = Math.min(1, Math.abs(pct) / 4.0);
+                let bg, fg;
+                if (pct >= 0) {
+                    const alpha = (0.10 + intensity * 0.48).toFixed(2);
+                    bg = isDarkM ? `rgba(116, 184, 138, ${alpha})` : `rgba(62, 107, 78, ${alpha})`;
+                    fg = (!isDarkM && intensity > 0.62) ? '#f5f3ee' : 'var(--ink)';
+                } else {
+                    const alpha = (0.12 + intensity * 0.45).toFixed(2);
+                    bg = isDarkM ? `rgba(223, 119, 104, ${alpha})` : `rgba(166, 66, 52, ${alpha})`;
+                    fg = (!isDarkM && intensity > 0.6) ? '#f5f3ee' : 'var(--ink)';
+                }
+                const diffUsd = v1 - v0;
+                const tip = `${MONTHS[m]} ${y}: ${pct >= 0 ? '+' : ''}${pct.toFixed(2)}% (${diffUsd >= 0 ? '+' : '-'}${fmtMoney(Math.abs(diffUsd))})`;
+                rowCells += `<td class="ov-monthly-cell font-mono" style="background:${bg};color:${fg};" title="${escapeHtml(tip)}">${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%</td>`;
+            }
+            const ytdPct = (ytdFactor - 1) * 100;
+            const ytdCell = hasAny
+                ? `<td class="ov-monthly-cell is-ytd font-mono" style="color:${ytdPct >= 0 ? (isDarkM ? '#74b88a' : '#3e6b4e') : '#a64234'};">${ytdPct >= 0 ? '+' : ''}${ytdPct.toFixed(2)}%</td>`
+                : '<td class="ov-monthly-cell is-empty is-ytd font-mono">&mdash;</td>';
+            tbodyHtml += `<tr><th class="font-mono">${y}</th>${rowCells}${ytdCell}</tr>`;
+        }
+        tbodyHtml += '</tbody>';
+        monthlyTableEl.innerHTML = theadHtml + tbodyHtml;
+    }
+
     const chartModeToggle = document.getElementById('ov-chart-mode-toggle');
     if (chartModeToggle) {
         chartModeToggle.querySelectorAll('.ov-chart-mode-btn[data-chart-mode]').forEach(btn => {
             btn.addEventListener('click', () => {
                 const mode = btn.getAttribute('data-chart-mode');
-                if (mode !== 'candle' && mode !== 'curve') return;
+                if (mode !== 'candle' && mode !== 'curve' && mode !== 'monthly') return;
                 chartMode = mode;
                 chartModeToggle.querySelectorAll('.ov-chart-mode-btn').forEach(b => {
                     const active = b.getAttribute('data-chart-mode') === chartMode;
                     b.classList.toggle('is-active', active);
                     b.setAttribute('aria-pressed', active ? 'true' : 'false');
                 });
-                if (typeof draw === 'function') draw();
+                const isMonthly = chartMode === 'monthly';
+                if (chartStageEl) chartStageEl.hidden = isMonthly;
+                if (monthlyWrapEl) monthlyWrapEl.hidden = !isMonthly;
+                if (isMonthly) {
+                    renderMonthlyMatrix();
+                } else {
+                    if (typeof resize === 'function') resize();
+                    if (typeof draw === 'function') draw();
+                }
             });
         });
     }
+
     if (chartBackBtn) {
         chartBackBtn.addEventListener('click', closeChartView);
     }
@@ -3673,8 +4034,8 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
     const CAPITAL_CITIES = [
         { name: 'New York', iso: '840', x: 593, y: 307, lon: -74.0, lat: 40.7, delay: '0s' },
         { name: 'London', iso: '826', x: 956, y: 237, lon: -0.1, lat: 51.5, delay: '0.6s' },
-        { name: 'Paris', iso: '250', x: 966, y: 254, lon: 2.35, lat: 48.85, delay: '1.2s' },
-        { name: 'Frankfurt', iso: '276', x: 1003, y: 241, lon: 8.68, lat: 50.11, delay: '1.8s' },
+        { name: 'Zurich', iso: '756', x: 997, y: 264, lon: 8.54, lat: 47.37, delay: '1.2s' },
+        { name: 'Mumbai', iso: '356', x: 1344, y: 424, lon: 72.88, lat: 19.08, delay: '1.8s' },
         { name: 'Tokyo', iso: '392', x: 1651, y: 333, lon: 139.69, lat: 35.68, delay: '2.4s' }
     ];
     if (mapViewport) {
@@ -3784,14 +4145,21 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
         const cy = rect.height / 2;
         const R = Math.min(rect.width, rect.height) * 0.44 * globeZoom;
 
-        // Sphere parchment base
+        // Sphere base (adapts to Parchment Light / Vault Dark)
+        const isDarkG = document.body.classList.contains('is-vault-dark');
         gctx.save();
         gctx.beginPath();
         gctx.arc(cx, cy, R, 0, Math.PI * 2);
         const sphereGrad = gctx.createRadialGradient(cx - R * 0.25, cy - R * 0.25, R * 0.1, cx, cy, R);
-        sphereGrad.addColorStop(0, '#faf8f4');
-        sphereGrad.addColorStop(0.82, '#efece4');
-        sphereGrad.addColorStop(1, '#e4dfd3');
+        if (isDarkG) {
+            sphereGrad.addColorStop(0, '#1e2722');
+            sphereGrad.addColorStop(0.82, '#151c18');
+            sphereGrad.addColorStop(1, '#0e1310');
+        } else {
+            sphereGrad.addColorStop(0, '#faf8f4');
+            sphereGrad.addColorStop(0.82, '#efece4');
+            sphereGrad.addColorStop(1, '#e4dfd3');
+        }
         gctx.fillStyle = sphereGrad;
         gctx.fill();
         gctx.clip();
@@ -3834,8 +4202,10 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
         const polys = buildGlobePolygons();
         for (let i = 0; i < polys.length; i++) {
             const c = polys[i];
-            gctx.fillStyle = c.fill;
-            gctx.strokeStyle = 'rgba(245, 243, 238, 0.8)';
+            gctx.fillStyle = isDarkG
+                ? (allocs[c.iso] ? 'rgba(134, 184, 150, ' + Math.min(0.92, 0.28 + Math.sqrt((allocs[c.iso].sharePct || 0) / maxCountryShare) * 0.65).toFixed(2) + ')' : 'rgba(236, 232, 222, 0.08)')
+                : c.fill;
+            gctx.strokeStyle = isDarkG ? 'rgba(17, 22, 19, 0.85)' : 'rgba(245, 243, 238, 0.8)';
             gctx.lineWidth = 0.55;
             for (let r = 0; r < c.rings.length; r++) {
                 const ring = c.rings[r];
@@ -4094,27 +4464,6 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
     });
 
     // ---------------------------------------------------------------------
-    // Feature 1: Compounding Projection Horizon Toggle
-    // ---------------------------------------------------------------------
-    const projToggle = document.getElementById('ov-proj-toggle');
-    if (projToggle) {
-        projToggle.querySelectorAll('.ov-proj-btn[data-proj-years]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                projectionYears = parseInt(btn.getAttribute('data-proj-years'), 10) || 0;
-                projToggle.querySelectorAll('.ov-proj-btn').forEach(b => {
-                    const active = (parseInt(b.getAttribute('data-proj-years'), 10) || 0) === projectionYears;
-                    b.classList.toggle('is-active', active);
-                    b.setAttribute('aria-pressed', active ? 'true' : 'false');
-                });
-                if (typeof draw === 'function') draw();
-                if (typeof window.__syncLivePortfolioValues === 'function') {
-                    window.__syncLivePortfolioValues(getTargetPriceAt(Date.now()));
-                }
-            });
-        });
-    }
-
-    // ---------------------------------------------------------------------
     // Feature 2: Partner Letter Slide-Over Drawer
     // ---------------------------------------------------------------------
     const letterBtn = document.getElementById('ov-letter-btn');
@@ -4149,8 +4498,10 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
     }
 
     // ---------------------------------------------------------------------
-    // Feature 7: Scale Context Easter Egg inside Info Popover
+    // Feature 7 + Session Accrual: Scale Context Easter Egg inside Info Popover
     // ---------------------------------------------------------------------
+    const sessionStartValue = liveInitialTotal;
+    const scaleSessionEl = document.getElementById('ov-scale-session');
     const scaleToggle = document.getElementById('ov-scale-toggle');
     const scaleBox = document.getElementById('ov-scale-box');
     const scaleArrow = document.getElementById('ov-scale-arrow');
@@ -4228,7 +4579,7 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
     const kpiMddEl = document.getElementById('ov-kpi-mdd');
 
     function computeCurrentRate() {
-        const now = Date.now();
+        const now = simNow();
         for (let i = 0; i < FULL_DATA.length - 1; i++) {
             if (now >= FULL_DATA[i].timestamp && now < FULL_DATA[i + 1].timestamp) {
                 return (FULL_DATA[i + 1].value - FULL_DATA[i].value) / ((FULL_DATA[i + 1].timestamp - FULL_DATA[i].timestamp) / 1000);
@@ -4249,7 +4600,8 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
         }
         lastTickDollar = wholeDollar;
 
-        // Feature 7: Scale Context live update
+        // Feature 7 + Session Accrual live update
+        if (scaleSessionEl) scaleSessionEl.textContent = '+' + fmtMoney(Math.max(0, liveTotal - sessionStartValue));
         if (scaleGoldEl) scaleGoldEl.textContent = (liveTotal / 85200).toLocaleString('en-US', { maximumFractionDigits: 1 }) + ' kg';
         if (scaleJetsEl) scaleJetsEl.textContent = (liveTotal / 78000000).toFixed(2) + ' aircraft';
         if (scaleDailyEl) scaleDailyEl.textContent = '+' + fmtMoney(Math.max(0, rate * 86400));
@@ -4270,11 +4622,11 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
                     const projV = liveTotal * Math.pow(1 + cagrVal, projectionYears);
                     kpiProjEl.textContent = `+${projectionYears}Y Est: $${(projV / 1e6).toFixed(2)}M`;
                 } else {
-                    kpiProjEl.textContent = 'Live Horizon';
+                    kpiProjEl.textContent = 'Since 2026';
                 }
             }
 
-            const nowD = new Date();
+            const nowD = new Date(simNow());
             const utcStartMs = Date.UTC(nowD.getUTCFullYear(), nowD.getUTCMonth(), nowD.getUTCDate());
             const todayBase = getTargetPriceAt(utcStartMs);
             const todayGain = Math.max(0, liveTotal - todayBase);
@@ -4297,14 +4649,134 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
     // Initial sync immediately
     window.__syncLivePortfolioValues(liveInitialTotal, computeCurrentRate());
 
-    if (detailBackBtn) {
-        detailBackBtn.addEventListener('click', closeAssetDetail);
+    // ---------------------------------------------------------------------
+    // Feature 1 (New): Partner Letter Tabs (Letter | Governance & Risk)
+    // ---------------------------------------------------------------------
+    const letterTabs = document.getElementById('ov-letter-tabs');
+    const letterPanelLetter = document.getElementById('ov-letter-panel-letter');
+    const letterPanelGov = document.getElementById('ov-letter-panel-governance');
+    let activeLetterTab = 'letter';
+
+    function setLetterTab(tabName, updateHash) {
+        activeLetterTab = tabName === 'governance' ? 'governance' : 'letter';
+        if (letterTabs) {
+            letterTabs.querySelectorAll('.ov-letter-tab[data-letter-tab]').forEach(t => {
+                const active = t.getAttribute('data-letter-tab') === activeLetterTab;
+                t.classList.toggle('is-active', active);
+                t.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+        }
+        if (letterPanelLetter) letterPanelLetter.hidden = (activeLetterTab !== 'letter');
+        if (letterPanelGov) letterPanelGov.hidden = (activeLetterTab !== 'governance');
+        if (updateHash && letterDrawer && letterDrawer.classList.contains('open')) {
+            setRouteHash(activeLetterTab === 'governance' ? '#/letter/governance' : '#/letter');
+        }
     }
+    if (letterTabs) {
+        letterTabs.querySelectorAll('.ov-letter-tab[data-letter-tab]').forEach(tab => {
+            tab.addEventListener('click', () => setLetterTab(tab.getAttribute('data-letter-tab'), true));
+        });
+    }
+
+    // ---------------------------------------------------------------------
+    // Feature 6 (New): Shareable Hash Routing & Browser Back/Forward Support
+    // Routes: #/ (overview), #/nav, #/equities, #/fixed_income, #/real_estate, #/infrastructure, #/letter, #/letter/governance
+    // ---------------------------------------------------------------------
+    let isApplyingRoute = false;
+    function setRouteHash(targetHash) {
+        if (isApplyingRoute) return;
+        if (window.location.hash !== targetHash) {
+            window.location.hash = targetHash;
+        }
+    }
+
+    // Wrap navigation triggers to push hash routes
+    if (marketCapTrigger) {
+        marketCapTrigger.addEventListener('click', () => setRouteHash('#/nav'));
+    }
+    if (chartBackBtn) {
+        chartBackBtn.addEventListener('click', () => setRouteHash('#/'));
+    }
+    if (detailBackBtn) {
+        detailBackBtn.addEventListener('click', () => {
+            closeAssetDetail();
+            setRouteHash('#/');
+        });
+    }
+    if (cardsGrid) {
+        cardsGrid.querySelectorAll('.ov-asset-card[data-asset-id]').forEach(card => {
+            const aid = card.getAttribute('data-asset-id');
+            card.addEventListener('click', () => setRouteHash('#/' + aid));
+        });
+    }
+    if (letterBtn) {
+        letterBtn.addEventListener('click', () => {
+            setRouteHash(activeLetterTab === 'governance' ? '#/letter/governance' : '#/letter');
+        });
+    }
+    if (letterClose) {
+        letterClose.addEventListener('click', () => {
+            if (window.location.hash.startsWith('#/letter')) setRouteHash('#/');
+        });
+    }
+    if (letterBackdrop) {
+        letterBackdrop.addEventListener('click', () => {
+            if (window.location.hash.startsWith('#/letter')) setRouteHash('#/');
+        });
+    }
+    if (brandHome) {
+        brandHome.addEventListener('click', () => setRouteHash('#/'));
+    }
+
+    const VALID_ASSET_IDS = new Set((cfg.assetClasses || []).map(a => a.id));
+
+    function applyHashRoute() {
+        isApplyingRoute = true;
+        try {
+            const raw = (window.location.hash || '').replace(/^#\/?/, '').toLowerCase();
+            if (raw === 'nav') {
+                closeLetterDrawer();
+                if (detailView && !detailView.hidden) closeAssetDetail();
+                if (chartView && chartView.hidden) openChartView();
+            } else if (VALID_ASSET_IDS.has(raw)) {
+                closeLetterDrawer();
+                if (chartView && !chartView.hidden) closeChartView();
+                if (activeAssetId !== raw || (detailView && detailView.hidden)) {
+                    openAssetDetail(raw);
+                    if (detailDisplayMode === 'treemap') renderTreemap();
+                }
+            } else if (raw === 'letter' || raw === 'letter/governance') {
+                if (chartView && !chartView.hidden) closeChartView();
+                if (detailView && !detailView.hidden) closeAssetDetail();
+                setLetterTab(raw === 'letter/governance' ? 'governance' : 'letter', false);
+                openLetterDrawer();
+            } else {
+                closeLetterDrawer();
+                if (chartView && !chartView.hidden) closeChartView();
+                if (detailView && !detailView.hidden) closeAssetDetail();
+            }
+        } finally {
+            isApplyingRoute = false;
+        }
+    }
+
+    window.addEventListener('hashchange', applyHashRoute);
+    if (window.location.hash && window.location.hash !== '#/') {
+        applyHashRoute();
+    }
+
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-            if (letterDrawer && letterDrawer.classList.contains('open')) closeLetterDrawer();
-            else if (chartView && !chartView.hidden) closeChartView();
-            else if (detailView && !detailView.hidden) closeAssetDetail();
+            if (letterDrawer && letterDrawer.classList.contains('open')) {
+                closeLetterDrawer();
+                if (window.location.hash.startsWith('#/letter')) setRouteHash('#/');
+            } else if (chartView && !chartView.hidden) {
+                closeChartView();
+                setRouteHash('#/');
+            } else if (detailView && !detailView.hidden) {
+                closeAssetDetail();
+                setRouteHash('#/');
+            }
         }
     });
 })();
