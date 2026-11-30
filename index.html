@@ -222,8 +222,8 @@
             margin-top: clamp(14px, 2.2vh, 26px);
         }
         @media (max-width: 1024px) {
-            .ov-perf-card { flex: none; }
-            .ov-perf-card .ov-chart-stage-wrap { min-height: 300px; }
+            .ov-perf-card { flex: 1; min-height: 360px; }
+            .ov-perf-card .ov-chart-stage-wrap { flex: 1; min-height: 360px; }
         }
 
         .ov-detail-nav {
@@ -878,7 +878,7 @@
                         <span>NET ASSETS</span>
                     </div>
                     <div class="ov-total-row">
-                        <span class="ov-total-value" id="market-cap-ticker">¥0</span>
+                        <span class="ov-total-value" id="market-cap-ticker">$0</span>
                     </div>
                 </div>
                 <div class="ov-header-kpis" id="ov-chart-kpi-strip" aria-label="Portfolio performance metrics">
@@ -886,7 +886,7 @@
                         <span class="ov-kpi-k">Since Inception</span>
                         <div class="ov-kpi-v-row">
                             <span class="ov-kpi-v is-pos font-mono" id="ov-kpi-inception-pct">+0.00%</span>
-                            <span class="ov-kpi-sub font-mono" id="ov-kpi-inception-abs">+¥0.00</span>
+                            <span class="ov-kpi-sub font-mono" id="ov-kpi-inception-abs">+$0.00</span>
                         </div>
                     </div>
                     <div class="ov-kpi-cell">
@@ -920,18 +920,6 @@
 
         <!-- Asset Class Drill-Down View -->
         <div class="ov-detail-view" id="ov-detail-view" hidden>
-            <div class="ov-detail-nav">
-                <button type="button" class="ov-back-btn" id="ov-detail-back">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
-                    <span>Back to Overview</span>
-                </button>
-            </div>
-            <div class="ov-detail-header">
-                <div class="ov-eyebrow"><span id="ov-detail-eyebrow">EQUITIES</span></div>
-                <div class="ov-total-row">
-                    <span class="ov-total-value font-mono" id="ov-detail-value">¥0</span>
-                </div>
-            </div>
             <div class="ov-table-wrap" id="ov-table-wrap">
                 <table class="ov-holdings-table" id="ov-holdings-table">
                     <thead id="ov-holdings-thead"></thead>
@@ -975,7 +963,7 @@
 
 <script>
 // Currency & Real-Time Clock Defaults (CNY)
-const CURRENCY_CODE = (typeof PORTFOLIO_CURRENCY !== 'undefined' && PORTFOLIO_CURRENCY) ? PORTFOLIO_CURRENCY : 'CNY';
+const CURRENCY_CODE = (typeof PORTFOLIO_CURRENCY !== 'undefined' && PORTFOLIO_CURRENCY) ? PORTFOLIO_CURRENCY : 'USD';
 const CURRENCY_SYMBOL = CURRENCY_CODE === 'CNY' || CURRENCY_CODE === 'JPY' ? '¥' : '$';
 if (typeof simNow !== 'function') {
     window.simNow = function() { return Date.now(); };
@@ -985,7 +973,7 @@ const DEFAULT_PORTFOLIO_META = {
     currency: CURRENCY_CODE,
     portfolioShareText: "100% of all investments",
     infoTitle: "Valuation & Methodology",
-    infoDescription: "Total assets reflect mark-to-market holdings in CNY aggregated automatically from ledger.js and portfolio-data.js, while the performance curve tracks deposit-adjusted Unit NAV (TWR).",
+    infoDescription: "Total assets reflect mark-to-market holdings in USD aggregated automatically from ledger.js and portfolio-data.js, while the performance curve tracks deposit-adjusted Unit NAV (TWR).",
     assetClassDefs: [
         { id: "equities", label: "EQUITIES", unitSingular: "company", unitPlural: "companies" },
         { id: "fixed_income", label: "FIXED INCOME", unitSingular: "bond", unitPlural: "bonds" },
@@ -998,7 +986,7 @@ const DEFAULT_PARTNER_MEMORANDUM = {
     kicker: "Partner Memorandum · Private Ledger",
     tabs: { letter: "Letter", governance: "Governance & Risk" },
     letter: {
-        date: "2026 Annual Letter",
+        date: "2050 Annual Letter",
         title: "Compounding Permanent Capital.",
         salutation: "Dear Partners,",
         intro: "Roche Capital Group operates on a simple permanent-capital discipline: channel monthly surplus cash flow into irreplaceable productive businesses and hold through cycles without forced selling.",
@@ -1805,8 +1793,43 @@ function draw() {
             mo += 1;
             if (mo > 11) { mo = 0; yr += 1; }
         }
+    } else if (totalSpanMs > 4 * 365 * DAY_MS) {
+        // Clean round calendar year ticks for multi-year / multi-decade horizons
+        const startYr = new Date(spanStartTs).getFullYear();
+        const endYr = new Date(spanEndTs).getFullYear();
+        const yrSpan = Math.max(1, endYr - startYr);
+        const maxTicks = width < 768 ? 5 : 7;
+        const rawStep = Math.max(1, Math.ceil(yrSpan / maxTicks));
+        const niceStep = rawStep <= 1 ? 1 : (rawStep <= 2 ? 2 : (rawStep <= 4 ? 4 : (rawStep <= 5 ? 5 : 10)));
+        const years = [startYr];
+        let y = Math.ceil((startYr + 1) / niceStep) * niceStep;
+        while (y < endYr) {
+            years.push(y);
+            y += niceStep;
+        }
+        if (years[years.length - 1] !== endYr) years.push(endYr);
+        years.forEach(yrVal => {
+            const tickTs = yrVal === startYr ? spanStartTs : (yrVal === endYr ? spanEndTs : new Date(yrVal, 0, 1).getTime());
+            const ratio = Math.max(0, Math.min(1, (tickTs - spanStartTs) / totalSpanMs));
+            const x = margin.left + ratio * plotW;
+            const label = String(yrVal);
+            const textW = ctx.measureText(label).width;
+            let align = 'center';
+            let drawX = x;
+            let leftEdge = x - textW / 2;
+            let rightEdge = x + textW / 2;
+            if (leftEdge < margin.left) {
+                align = 'left'; drawX = margin.left; leftEdge = margin.left; rightEdge = margin.left + textW;
+            } else if (rightEdge > margin.left + plotW) {
+                align = 'right'; drawX = margin.left + plotW; leftEdge = drawX - textW; rightEdge = drawX;
+            }
+            if (leftEdge < lastLabelRight + 20) return;
+            lastLabelRight = rightEdge;
+            ctx.textAlign = align;
+            ctx.fillText(label, drawX, baseY + 11);
+        });
     } else {
-        // Fallback for very short or multi-decade spans
+        // Short sub-40d span fallback
         const targetMaxLabels = width < 768 ? 4 : 7;
         const labelStep = Math.max(1, Math.ceil(maxVisibleForWidth / targetMaxLabels));
         visibleCandles.forEach((c, i) => {
@@ -1840,6 +1863,7 @@ function draw() {
 
     if (yMin < 0.9999 && yMax > 1.0001) {
         const yPar = Math.floor(margin.top + chartH - (1.0 - yMin) / (yMax - yMin) * chartH) + 0.5;
+        if (Math.abs(yPar - baseY) >= 14) {
         ctx.save();
         ctx.strokeStyle = 'rgba(154, 125, 63, 0.28)';
         ctx.lineWidth = 1;
@@ -1849,6 +1873,7 @@ function draw() {
         ctx.lineTo(width - margin.right, yPar);
         ctx.stroke();
         ctx.restore();
+        }
     }
 
     let lastCurvePt = null;
@@ -2565,7 +2590,7 @@ requestAnimationFrame(frame);
                 <tbody>${(() => {
                     const yearsSet = new Set();
                     txs.forEach(t => yearsSet.add(t.date.slice(0, 4)));
-                    if (typeof FULL_DATA !== 'undefined') FULL_DATA.forEach(d => yearsSet.add(String(d.year)));
+                    const __curYr = new Date(simNow()).getFullYear(); if (typeof FULL_DATA !== 'undefined') FULL_DATA.forEach(d => { if (d.year <= __curYr) yearsSet.add(String(d.year)); });
                     const years = Array.from(yearsSet).filter(y => y.length === 4).sort().reverse();
                     const nowTs = simNow();
                     const dataStart = (typeof FULL_DATA !== 'undefined' && FULL_DATA.length > 0) ? FULL_DATA[0].timestamp : 0;
