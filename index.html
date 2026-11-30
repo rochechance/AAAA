@@ -210,8 +210,6 @@
             --chart-badge-text: #f5f3ee;
             --chart-crosshair: rgba(33, 31, 26, 0.15);
             --chart-price-line: rgba(154, 125, 63, 0.45);
-            --dropdown-bg: rgba(255, 255, 255, 0.94);
-            --dropdown-hover: rgba(154, 125, 63, 0.1);
         }
 
         * { box-sizing: border-box; }
@@ -245,8 +243,8 @@
         .stage {
             position: relative;
             width: 100%;
-            height: 100vh;
-            height: 100dvh;
+            flex: 1;
+            min-height: 0;
         }
         .layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
         .z0  { z-index: 0; }
@@ -256,23 +254,27 @@
         /* ===== Background Layers ===== */
         #chart-canvas { cursor: crosshair; display: block; }
 
-        /* ===== Top Screen Full-Viewport Wrapper ===== */
+        /* ===== Top Screen Full-Viewport Wrapper (Single-Screen Layout) ===== */
         .top-screen {
             position: relative;
             width: 100%;
-            height: 100vh;
-            height: 100dvh;
+            height: calc(100vh - 44px);
+            height: calc(100dvh - 44px);
             display: flex;
             flex-direction: column;
             background: var(--bg);
-            border-bottom: 1px solid rgba(44, 58, 48, 0.14);
             overflow: hidden;
         }
         .top-screen.is-detail-open {
             height: auto;
-            min-height: 100vh;
-            min-height: 100dvh;
+            min-height: calc(100vh - 44px);
+            min-height: calc(100dvh - 44px);
             overflow: visible;
+        }
+        .top-screen.is-chart-open {
+            height: calc(100vh - 44px);
+            height: calc(100dvh - 44px);
+            overflow: hidden;
         }
 
         /* ===== Header (Clean Editorial Masthead) ===== */
@@ -366,122 +368,7 @@
             pointer-events: none;
         }
 
-        /* ===== TradingView-style Top-Right Timeframe Selection Dropdown ===== */
-        .chart-controls {
-            position: absolute;
-            top: 22px;
-            right: 24px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            background: transparent;
-            border: none;
-            padding: 4px 0;
-            box-shadow: none;
-            z-index: 50;
-        }
-        /* ===== Custom Dropdown Style ===== */
-        .custom-dropdown {
-            position: relative;
-            display: inline-block;
-            pointer-events: auto; /* Ensure clickable */
-        }
 
-        .dropdown-trigger {
-            background: transparent;
-            border: none;
-            color: var(--deep);
-            font-family: 'Roboto', sans-serif;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            outline: none;
-            padding: 3px 6px;
-            border-radius: 4px;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            transition: background 0.2s, color 0.2s;
-        }
-        .dropdown-trigger:hover {
-            background: rgba(44, 58, 48, 0.08);
-            color: var(--gold-text);
-        }
-
-        .dropdown-arrow-icon {
-            width: 10px;
-            height: 10px;
-            stroke-width: 3px;
-            transition: transform 0.2s ease;
-        }
-        .custom-dropdown.open .dropdown-arrow-icon {
-            transform: rotate(180deg);
-        }
-
-        .dropdown-menu-panel {
-            position: absolute;
-            top: calc(100% + 6px);
-            right: 0;
-            background: var(--dropdown-bg);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: none;
-            border-radius: 8px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-            width: 96px;
-            max-height: 280px;
-            overflow-y: auto;
-            scrollbar-width: none; /* Hide scrollbar for Firefox */
-            -ms-overflow-style: none; /* Hide scrollbar for IE/Edge */
-            z-index: 100;
-            display: none;
-            opacity: 0;
-            transform: translateY(-6px);
-            transition: opacity 0.15s ease, transform 0.15s ease, display 0.15s allow-discrete;
-        }
-        .custom-dropdown.open .dropdown-menu-panel {
-            display: block;
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        /* Scrollbar Hidden */
-        .dropdown-menu-panel::-webkit-scrollbar {
-            display: none;
-            width: 0;
-            height: 0;
-        }
-
-        .dropdown-scroll-container {
-            padding: 3px;
-        }
-
-        .dropdown-option {
-            font-size: 11px;
-            font-weight: 600;
-            color: var(--deep);
-            padding: 3px 5px;
-            border-radius: 4px;
-            cursor: pointer;
-            transition: background 0.12s, color 0.12s;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            white-space: nowrap;
-        }
-        .dropdown-option:hover {
-            background: var(--dropdown-hover);
-            color: var(--gold-text);
-        }
-        .dropdown-option.active {
-            background: rgba(154, 125, 63, 0.15);
-            color: var(--gold-text);
-        }
-        .dropdown-option.active::after {
-            content: "✓";
-            font-size: 9px;
-            font-weight: 700;
-        }
 
         /* ===== Portfolio Overview Section (Top Section — Pure Paper & Ink Editorial) ===== */
         .portfolio-section {
@@ -524,13 +411,52 @@
             display: flex;
             flex-direction: column;
         }
+        .ov-hero-trigger {
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+        .ov-hero-trigger:focus-visible {
+            outline: 1px solid var(--gold);
+            outline-offset: 6px;
+        }
         .ov-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
             font-size: 10px;
             font-weight: 500;
             letter-spacing: 0.22em;
             text-transform: uppercase;
             color: var(--deep-muted);
             margin-bottom: 10px;
+            transition: color 0.2s ease;
+        }
+        .ov-eyebrow-hint {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 10px;
+            font-weight: 400;
+            letter-spacing: 0.08em;
+            text-transform: none;
+            color: var(--gold-text);
+            opacity: 0.78;
+            transition: opacity 0.2s ease, color 0.2s ease;
+        }
+        .ov-eyebrow-cue {
+            display: inline-block;
+            font-size: 10.5px;
+            letter-spacing: 0;
+            transition: transform 0.2s ease;
+        }
+        .ov-hero-trigger:hover .ov-eyebrow {
+            color: var(--gold-text);
+        }
+        .ov-hero-trigger:hover .ov-eyebrow-hint {
+            opacity: 1;
+        }
+        .ov-hero-trigger:hover .ov-eyebrow-cue {
+            transform: translate(2px, -1px);
         }
         .ov-total-row {
             display: flex;
@@ -540,13 +466,18 @@
             margin-bottom: 0;
         }
         .ov-total-value {
-            font-size: clamp(34px, 4.4vw, 66px);
+            font-size: clamp(30px, 4.0vw, 60px);
             font-weight: 300;
             line-height: 1.0;
             letter-spacing: -0.03em;
             color: var(--ink);
             font-variant-numeric: tabular-nums;
             font-feature-settings: 'tnum' 1;
+            white-space: nowrap;
+            transition: color 0.2s ease;
+        }
+        .ov-hero-trigger:hover .ov-total-value {
+            color: var(--deep);
         }
         .ov-total-unit {
             font-size: 11px;
@@ -726,10 +657,11 @@
             flex-wrap: wrap;
         }
         .ov-card-value {
-            font-size: clamp(22px, 1.9vw, 27px);
+            font-size: clamp(18px, 1.6vw, 24px);
             font-weight: 300;
             color: var(--ink);
             letter-spacing: -0.02em;
+            white-space: nowrap;
         }
         .ov-card-unit {
             font-size: 10px;
@@ -1022,10 +954,88 @@
             background: var(--gold);
         }
 
-        /* ===== Drill-Down Detail View & Sortable Table ===== */
+        /* ===== Drill-Down Detail View & Chart View ===== */
         .ov-detail-view[hidden],
-        .ov-overview-view[hidden] {
+        .ov-overview-view[hidden],
+        .ov-chart-view[hidden] {
             display: none;
+        }
+        .ov-chart-view {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .ov-chart-topbar {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(44, 58, 48, 0.16);
+            flex-shrink: 0;
+        }
+        .ov-chart-topbar-left {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .ov-chart-value-row {
+            display: flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 8px 12px;
+        }
+        .ov-chart-total-value {
+            font-size: clamp(26px, 3.2vw, 44px);
+            font-weight: 300;
+            line-height: 1.0;
+            letter-spacing: -0.03em;
+            color: var(--ink);
+            font-variant-numeric: tabular-nums;
+            font-feature-settings: 'tnum' 1;
+            white-space: nowrap;
+        }
+        .ov-chart-mode-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            padding-bottom: 2px;
+        }
+        .ov-chart-mode-sep {
+            width: 1px;
+            height: 11px;
+            background: rgba(44, 58, 48, 0.22);
+        }
+        .ov-chart-mode-btn {
+            background: transparent;
+            border: none;
+            border-bottom: 1.5px solid transparent;
+            padding: 4px 0;
+            font-family: 'Roboto', sans-serif;
+            font-size: 10.5px;
+            font-weight: 500;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--deep-muted);
+            cursor: pointer;
+            transition: color 0.18s ease, border-color 0.18s ease;
+        }
+        .ov-chart-mode-btn:hover {
+            color: var(--ink);
+        }
+        .ov-chart-mode-btn.is-active {
+            color: var(--ink);
+            border-bottom-color: var(--gold);
+        }
+        .ov-chart-stage-wrap {
+            position: relative;
+            flex: 1;
+            min-height: 360px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
         }
         .ov-detail-nav {
             margin-bottom: 24px;
@@ -1156,30 +1166,6 @@
             color: var(--gold-text);
             font-weight: 500;
         }
-        .ov-detail-more-wrap {
-            display: flex;
-            justify-content: flex-start;
-            padding-top: 24px;
-        }
-        .ov-detail-more-wrap[hidden] { display: none; }
-        .ov-more-btn {
-            background: transparent;
-            border: none;
-            border-bottom: 1px solid rgba(44, 58, 48, 0.25);
-            padding: 4px 0;
-            font-family: 'Roboto', sans-serif;
-            font-size: 11px;
-            font-weight: 500;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            color: var(--deep);
-            cursor: pointer;
-            transition: border-color 0.15s ease, color 0.15s ease;
-        }
-        .ov-more-btn:hover {
-            border-color: var(--gold);
-            color: var(--gold-text);
-        }
 
         @media (max-width: 720px) {
             .ov-holdings-table thead { display: none; }
@@ -1266,9 +1252,14 @@
         @media (max-width: 1080px) {
             .top-screen {
                 height: auto;
-                min-height: 100vh;
-                min-height: 100dvh;
+                min-height: calc(100vh - 44px);
+                min-height: calc(100dvh - 44px);
                 overflow: visible;
+            }
+            .top-screen.is-chart-open {
+                height: calc(100vh - 44px);
+                height: calc(100dvh - 44px);
+                overflow: hidden;
             }
             .ov-cards-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1299,10 +1290,7 @@
                 top: 20px;
                 left: 16px;
             }
-            .chart-controls {
-                top: 16px;
-                right: 16px;
-            }
+
             .portfolio-section {
                 padding: 24px 16px 48px;
             }
@@ -1326,15 +1314,7 @@
                 font-size: 9px;
                 letter-spacing: 0.14em;
             }
-            .chart-controls {
-                top: 12px;
-                right: 14px;
-                left: auto;
-            }
-            .dropdown-menu-panel {
-                right: 0;
-                left: auto;
-            }
+
             .portfolio-section {
                 padding: 28px 14px 48px;
             }
@@ -1386,6 +1366,468 @@
                 display: none; /* Hide UTC on narrow screens to guarantee single-line slim footer */
             }
         }
+
+        /* ===== Feature Additions (11 Institutional Enhancements) ===== */
+        .brand { cursor: pointer; }
+        .header-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .header-sep {
+            width: 1px;
+            height: 12px;
+            background: rgba(44, 58, 48, 0.2);
+        }
+        .header-action-btn {
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid transparent;
+            padding: 2px 0;
+            font-family: 'Roboto', sans-serif;
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--deep-light);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: color 0.18s ease, border-color 0.18s ease;
+        }
+        .header-action-btn:hover {
+            color: var(--gold-text);
+            border-bottom-color: var(--gold);
+        }
+        .header-action-btn.is-active {
+            color: var(--gold-text);
+            border-bottom-color: var(--gold);
+        }
+        .header-action-btn svg {
+            width: 13px;
+            height: 13px;
+            flex-shrink: 0;
+        }
+
+        /* Feature 7: Scale Context Easter Egg inside Info Popover */
+        .ov-scale-divider {
+            height: 1px;
+            background: rgba(44, 58, 48, 0.14);
+            margin: 12px 0 10px;
+        }
+        .ov-scale-toggle {
+            background: transparent;
+            border: none;
+            padding: 0;
+            font-family: 'Roboto', sans-serif;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--gold-text);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .ov-scale-toggle:hover { color: var(--ink); }
+        .ov-scale-box {
+            margin-top: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 11.5px;
+            color: var(--deep);
+        }
+        .ov-scale-box[hidden] { display: none; }
+        .ov-scale-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 10px;
+            border-bottom: 1px dotted rgba(44, 58, 48, 0.14);
+            padding-bottom: 4px;
+        }
+        .ov-scale-item:last-child { border-bottom: none; padding-bottom: 0; }
+        .ov-scale-k { color: var(--deep-muted); font-size: 11px; }
+        .ov-scale-v { color: var(--ink); font-weight: 500; text-align: right; }
+
+        /* Feature 5: Capital Pulse Dots on 2D World Map */
+        .ov-pulse-core {
+            fill: #9a7d3f;
+            stroke: #faf8f4;
+            stroke-width: 1.4;
+            pointer-events: none;
+        }
+        .ov-pulse-ring {
+            fill: none;
+            stroke: #9a7d3f;
+            stroke-width: 1.6;
+            opacity: 0;
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: ov-city-pulse 3.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+            pointer-events: none;
+        }
+        @keyframes ov-city-pulse {
+            0% { transform: scale(0.6); opacity: 0.85; }
+            70% { transform: scale(3.4); opacity: 0; }
+            100% { transform: scale(3.4); opacity: 0; }
+        }
+
+        /* Feature 10: 2D Map | 3D Globe Toggle & Canvas */
+        .ov-map-head-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .ov-mini-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .ov-mini-toggle-btn {
+            background: transparent;
+            border: none;
+            border-bottom: 1.5px solid transparent;
+            padding: 2px 0;
+            font-family: 'Roboto', sans-serif;
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--deep-muted);
+            cursor: pointer;
+            transition: color 0.16s ease, border-color 0.16s ease;
+        }
+        .ov-mini-toggle-btn:hover { color: var(--ink); }
+        .ov-mini-toggle-btn.is-active {
+            color: var(--ink);
+            border-bottom-color: var(--gold);
+        }
+        .ov-mini-sep {
+            width: 1px;
+            height: 10px;
+            background: rgba(44, 58, 48, 0.2);
+        }
+        .ov-globe-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: grab;
+        }
+        .ov-globe-canvas:active { cursor: grabbing; }
+        .ov-globe-canvas[hidden],
+        .ov-world-svg[hidden] { display: none; }
+
+        /* Feature 11: Detail View Table | Treemap Toggle & Treemap Layout */
+        .ov-detail-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .ov-treemap-wrap {
+            position: relative;
+            width: 100%;
+            height: min(56vh, 520px);
+            min-height: 340px;
+            border-top: 1px solid var(--deep);
+            padding-top: 14px;
+        }
+        .ov-treemap-wrap[hidden],
+        .ov-table-wrap[hidden] { display: none; }
+        .ov-treemap-canvas {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: rgba(44, 58, 48, 0.04);
+        }
+        .ov-tm-tile {
+            position: absolute;
+            box-sizing: border-box;
+            border: 1.5px solid var(--bg);
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            cursor: default;
+            transition: filter 0.16s ease, border-color 0.16s ease;
+        }
+        .ov-tm-tile:hover {
+            filter: brightness(1.07);
+            border-color: var(--gold);
+            z-index: 4;
+        }
+        .ov-tm-name {
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 1.25;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+        .ov-tm-meta {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 4px;
+            font-size: 11px;
+        }
+        .ov-tm-val { opacity: 0.9; white-space: nowrap; }
+        .ov-tm-pct { font-weight: 600; white-space: nowrap; }
+        .ov-tm-tooltip {
+            position: absolute;
+            pointer-events: none;
+            z-index: 30;
+            background: var(--chart-badge-bg);
+            color: var(--chart-badge-text);
+            border: 1px solid var(--gold);
+            padding: 8px 11px;
+            font-size: 11.5px;
+            line-height: 1.45;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.12s ease;
+        }
+        .ov-tm-tooltip.visible { opacity: 1; }
+
+        /* Feature 1 & 3: Chart Projection Controls & Institutional KPI Strip */
+        .ov-chart-controls-right {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px 20px;
+            padding-bottom: 2px;
+        }
+        .ov-proj-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .ov-proj-label {
+            font-size: 9.5px;
+            font-weight: 500;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--deep-muted);
+        }
+        .ov-proj-btn {
+            background: transparent;
+            border: 1px solid rgba(44, 58, 48, 0.18);
+            padding: 3px 8px;
+            font-family: 'Roboto', sans-serif;
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            color: var(--deep-light);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .ov-proj-btn:hover {
+            border-color: var(--gold);
+            color: var(--gold-text);
+        }
+        .ov-proj-btn.is-active {
+            background: var(--deep);
+            border-color: var(--deep);
+            color: #f5f3ee;
+        }
+        .ov-chart-kpi-strip {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            border-bottom: 1px solid rgba(44, 58, 48, 0.14);
+            flex-shrink: 0;
+        }
+        .ov-kpi-cell {
+            padding: 11px 18px;
+            border-right: 1px solid rgba(44, 58, 48, 0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .ov-kpi-cell:first-child { padding-left: 0; }
+        .ov-kpi-cell:last-child { border-right: none; padding-right: 0; }
+        .ov-kpi-k {
+            font-size: 9.5px;
+            font-weight: 500;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--deep-muted);
+        }
+        .ov-kpi-v-row {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .ov-kpi-v {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--ink);
+            letter-spacing: -0.01em;
+        }
+        .ov-kpi-v.is-pos { color: #3e6b4e; }
+        .ov-kpi-v.is-neg { color: #a64234; }
+        .ov-kpi-sub {
+            font-size: 11px;
+            color: var(--gold-text);
+        }
+
+        /* Feature 2: Partner Letter Slide-Over Drawer */
+        .ov-drawer-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(33, 31, 26, 0.34);
+            z-index: 90;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+        .ov-drawer-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .ov-letter-drawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: min(540px, 100vw);
+            background: #faf8f4;
+            border-left: 1px solid rgba(44, 58, 48, 0.2);
+            box-shadow: -20px 0 48px rgba(33, 31, 26, 0.12);
+            z-index: 100;
+            transform: translateX(100%);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+            user-select: text;
+        }
+        .ov-letter-drawer.open {
+            transform: translateX(0);
+        }
+        .ov-letter-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 32px;
+            border-bottom: 1px solid rgba(44, 58, 48, 0.14);
+        }
+        .ov-letter-kicker {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--gold-text);
+        }
+        .ov-letter-close {
+            background: transparent;
+            border: 1px solid rgba(44, 58, 48, 0.2);
+            width: 28px;
+            height: 28px;
+            font-size: 16px;
+            line-height: 1;
+            color: var(--deep);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: border-color 0.15s, color 0.15s;
+        }
+        .ov-letter-close:hover {
+            border-color: var(--gold);
+            color: var(--gold-text);
+        }
+        .ov-letter-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 32px 36px 44px;
+            color: var(--ink);
+        }
+        .ov-letter-date {
+            font-size: 11px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--deep-muted);
+            margin-bottom: 10px;
+        }
+        .ov-letter-title {
+            font-size: 28px;
+            font-weight: 500;
+            line-height: 1.2;
+            margin: 0 0 22px;
+            color: var(--ink);
+        }
+        .ov-letter-body p {
+            font-size: 14px;
+            line-height: 1.8;
+            color: #312f2a;
+            margin: 0 0 16px;
+        }
+        .ov-letter-quote {
+            border-left: 2px solid var(--gold);
+            padding: 4px 0 4px 16px;
+            margin: 22px 0;
+            font-family: 'Newsreader', Georgia, serif;
+            font-style: italic;
+            font-size: 16.5px;
+            line-height: 1.6;
+            color: var(--deep);
+        }
+        .ov-letter-pillars {
+            border-top: 1px solid rgba(44, 58, 48, 0.14);
+            border-bottom: 1px solid rgba(44, 58, 48, 0.14);
+            padding: 16px 0;
+            margin: 22px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .ov-letter-pillar {
+            font-size: 13px;
+            line-height: 1.6;
+            color: var(--deep);
+        }
+        .ov-letter-pillar strong {
+            color: var(--ink);
+            font-weight: 600;
+            letter-spacing: 0.04em;
+        }
+        .ov-letter-sign {
+            margin-top: 26px;
+            font-family: 'Newsreader', Georgia, serif;
+            font-size: 17px;
+            color: var(--ink);
+        }
+        .ov-letter-sign span {
+            display: block;
+            font-family: 'Roboto', sans-serif;
+            font-size: 10.5px;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--deep-muted);
+            margin-top: 4px;
+        }
+
+        @media (max-width: 900px) {
+            .ov-chart-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .ov-kpi-cell:nth-child(2) { border-right: none; }
+            .ov-kpi-cell:nth-child(1), .ov-kpi-cell:nth-child(2) { border-bottom: 1px solid rgba(44, 58, 48, 0.1); }
+            .ov-kpi-cell:nth-child(3) { padding-left: 0; }
+        }
+        @media (max-width: 640px) {
+            .header-action-btn span.btn-label-hide-sm { display: none; }
+            .header-right { gap: 10px; }
+        }
+
     </style>
 </head>
 <body>
@@ -1393,10 +1835,23 @@
 <!-- Header -->
 <header class="z50">
     <div class="header-inner">
-        <div class="brand font-display">Roche Capital Group</div>
-        <div class="live-status" aria-label="Live valuation">
-            <span class="live-dot-container"><span class="live-dot"></span></span>
-            <span>Live Valuation</span>
+        <div class="brand font-display" id="ov-brand-home" title="Return to Portfolio Overview">Roche Capital Group</div>
+        <div class="header-right">
+            <button type="button" class="header-action-btn" id="ov-letter-btn" aria-haspopup="dialog" aria-controls="ov-letter-drawer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"></path><polyline points="4,7 12,13 20,7"></polyline></svg>
+                <span>Partner Letter</span>
+            </button>
+            <span class="header-sep" aria-hidden="true"></span>
+            <button type="button" class="header-action-btn" id="ov-sound-btn" aria-pressed="false" title="Toggle subtle mechanical watch valuation tick (muted by default)">
+                <svg id="ov-sound-icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+                <svg id="ov-sound-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+                <span class="btn-label-hide-sm" id="ov-sound-label">Tick Off</span>
+            </button>
+            <span class="header-sep" aria-hidden="true"></span>
+            <div class="live-status" aria-label="Live valuation">
+                <span class="live-dot-container"><span class="live-dot"></span></span>
+                <span>Live Valuation</span>
+            </div>
         </div>
     </div>
 </header>
@@ -1406,12 +1861,15 @@
     <div class="ov-container">
         <div class="ov-overview-view" id="ov-overview-view">
             <div class="ov-header">
-                <div class="ov-hero-left">
-                    <div class="ov-eyebrow">TOTAL MARKET VALUE</div>
+                <div class="ov-hero-left ov-hero-trigger" id="ov-market-cap-trigger" role="button" tabindex="0" aria-label="View live performance candlestick chart">
+                    <div class="ov-eyebrow">
+                        <span>TOTAL MARKET VALUE</span>
+                        <span class="ov-eyebrow-hint">(View NAV Performance <span class="ov-eyebrow-cue" aria-hidden="true">&#8599;</span>)</span>
+                    </div>
                     <div class="ov-total-row">
-                        <span class="ov-total-value font-mono" id="market-cap-ticker" title="USD">$0</span>
+                        <span class="ov-total-value font-mono" id="market-cap-ticker" title="Click to view live performance chart">$0.00</span>
                         <span class="ov-total-unit" id="ov-total-unit">USD</span>
-                        <span class="ov-total-rate font-mono" id="rate-ticker">+$0/s</span>
+                        <span class="ov-total-rate font-mono" id="rate-ticker">+$0.00000000/s</span>
                     </div>
                 </div>
                 <div class="ov-meta-row">
@@ -1429,6 +1887,29 @@
                         <div class="ov-info-popover" id="ov-info-popover" role="dialog" aria-label="Valuation details">
                             <div class="ov-info-popover-title" id="ov-info-title">Valuation &amp; Methodology</div>
                             <p class="ov-info-popover-body" id="ov-info-desc"></p>
+                            <div class="ov-scale-divider"></div>
+                            <button type="button" class="ov-scale-toggle" id="ov-scale-toggle" aria-expanded="false" aria-controls="ov-scale-box">
+                                <span>Scale Context</span>
+                                <span id="ov-scale-arrow" aria-hidden="true">&#9662;</span>
+                            </button>
+                            <div class="ov-scale-box" id="ov-scale-box" hidden>
+                                <div class="ov-scale-item">
+                                    <span class="ov-scale-k">24K Gold Bullion</span>
+                                    <span class="ov-scale-v font-mono" id="ov-scale-gold">--</span>
+                                </div>
+                                <div class="ov-scale-item">
+                                    <span class="ov-scale-k">Gulfstream G700</span>
+                                    <span class="ov-scale-v font-mono" id="ov-scale-jets">--</span>
+                                </div>
+                                <div class="ov-scale-item">
+                                    <span class="ov-scale-k">Daily Accrual</span>
+                                    <span class="ov-scale-v font-mono" id="ov-scale-daily">--</span>
+                                </div>
+                                <div class="ov-scale-item">
+                                    <span class="ov-scale-k">Hourly Accrual</span>
+                                    <span class="ov-scale-v font-mono" id="ov-scale-hourly">--</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1442,16 +1923,24 @@
                 <div class="ov-map-card" id="ov-map-card">
                     <div class="ov-map-head">
                         <span class="ov-section-kicker">Geographic Exposure</span>
-                        <div class="ov-map-controls">
-                            <button type="button" class="ov-zoom-btn" id="ov-zoom-in" aria-label="Zoom in map">+</button>
-                            <button type="button" class="ov-zoom-btn" id="ov-zoom-out" aria-label="Zoom out map" disabled>−</button>
-                            <button type="button" class="ov-zoom-btn ov-zoom-reset" id="ov-zoom-reset" aria-label="Reset map zoom">↺</button>
+                        <div class="ov-map-head-right">
+                            <div class="ov-mini-toggle" id="ov-map-mode-toggle" role="group" aria-label="Map projection mode">
+                                <button type="button" class="ov-mini-toggle-btn is-active" data-map-mode="2d" aria-pressed="true">2D Map</button>
+                                <span class="ov-mini-sep" aria-hidden="true"></span>
+                                <button type="button" class="ov-mini-toggle-btn" data-map-mode="globe" aria-pressed="false">3D Globe</button>
+                            </div>
+                            <div class="ov-map-controls">
+                                <button type="button" class="ov-zoom-btn" id="ov-zoom-in" aria-label="Zoom in map">+</button>
+                                <button type="button" class="ov-zoom-btn" id="ov-zoom-out" aria-label="Zoom out map" disabled>−</button>
+                                <button type="button" class="ov-zoom-btn ov-zoom-reset" id="ov-zoom-reset" aria-label="Reset map zoom">↺</button>
+                            </div>
                         </div>
                     </div>
                     <div class="ov-map-stage" id="ov-map-stage">
                         <svg class="ov-world-svg" id="ov-world-svg" viewBox="0 0 1920 960" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Global portfolio exposure map">
                             <g id="ov-map-viewport"></g>
                         </svg>
+                        <canvas class="ov-globe-canvas" id="ov-globe-canvas" hidden aria-label="Interactive 3D paper-and-ink globe"></canvas>
                         <div class="ov-map-tooltip" id="ov-map-tooltip" role="status">
                             <div class="ov-tt-name" id="ov-tt-name"></div>
                             <div class="ov-tt-val font-mono" id="ov-tt-val"></div>
@@ -1483,6 +1972,11 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
                     <span>Back to Overview</span>
                 </button>
+                <div class="ov-mini-toggle" id="ov-detail-view-toggle" role="group" aria-label="Holdings view mode">
+                    <button type="button" class="ov-mini-toggle-btn is-active" data-detail-mode="table" aria-pressed="true">Table</button>
+                    <span class="ov-mini-sep" aria-hidden="true"></span>
+                    <button type="button" class="ov-mini-toggle-btn" data-detail-mode="treemap" aria-pressed="false">Treemap</button>
+                </div>
             </div>
             <div class="ov-detail-header">
                 <div class="ov-eyebrow" id="ov-detail-eyebrow">EQUITIES</div>
@@ -1498,57 +1992,88 @@
                     <span id="ov-detail-share">0% of all investments</span>
                 </div>
             </div>
-            <div class="ov-table-wrap">
+            <div class="ov-table-wrap" id="ov-table-wrap">
                 <table class="ov-holdings-table" id="ov-holdings-table">
                     <thead id="ov-holdings-thead"></thead>
                     <tbody id="ov-holdings-tbody"></tbody>
                 </table>
             </div>
-            <div class="ov-detail-more-wrap" id="ov-detail-more-wrap" hidden>
-                <button type="button" class="ov-more-btn" id="ov-detail-more-btn">Show more</button>
+            <div class="ov-treemap-wrap" id="ov-treemap-wrap" hidden>
+                <div class="ov-treemap-canvas" id="ov-treemap-canvas"></div>
+                <div class="ov-tm-tooltip" id="ov-tm-tooltip" role="status"></div>
             </div>
         </div>
-    </div>
-</section>
-</div>
 
-<!-- Section 2: Live Candlestick Chart Stage -->
-<div class="stage">
-
-    <!-- Candlestick Chart Background -->
-    <div class="layer z0">
-        <canvas id="chart-canvas" role="img"
-                aria-label="Roche Capital Group Total Assets USD performance candle chart"></canvas>
-    </div>
-
-    <!-- Subtle Editorial Section Kicker -->
-    <div class="stage-kicker">Live Performance &middot; USD</div>
-
-    <!-- Custom Premium Timeframe Switcher (TradingView-style Custom Dropdown) -->
-    <div class="chart-controls z50" id="tf-dropdown-container">
-        <div class="custom-dropdown" id="custom-tf-dropdown">
-            <button class="dropdown-trigger" id="dropdown-trigger-btn" aria-haspopup="listbox" aria-expanded="false">
-                <span id="selected-tf-display">1 Min</span>
-                <svg class="dropdown-arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="6 9 12 15 18 9"></polyline>
-                </svg>
-            </button>
-            <div class="dropdown-menu-panel" id="dropdown-menu-panel" role="listbox">
-                <div class="dropdown-scroll-container">
-                    <div class="dropdown-option" data-value="1s">1 Sec</div>
-                    <div class="dropdown-option active" data-value="1m">1 Min</div>
-                    <div class="dropdown-option" data-value="5m">5 Min</div>
-                    <div class="dropdown-option" data-value="1w">1 Week</div>
-                    <div class="dropdown-option" data-value="1mo">1 Month</div>
-                    <div class="dropdown-option" data-value="6mo">6 Months</div>
-                    <div class="dropdown-option" data-value="12mo">12 Months</div>
+        <!-- Live Performance K-Line Chart Drill-Down View -->
+        <div class="ov-chart-view" id="ov-chart-view" hidden>
+            <div class="ov-chart-topbar">
+                <div class="ov-chart-topbar-left">
+                    <button type="button" class="ov-back-btn" id="ov-chart-back">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                        <span>Back to Overview</span>
+                    </button>
+                    <div class="ov-chart-value-row">
+                        <span class="ov-chart-total-value font-mono" id="ov-chart-total-value">$0.00</span>
+                        <span class="ov-total-unit" id="ov-chart-unit">USD</span>
+                        <span class="ov-total-rate font-mono" id="ov-chart-rate-ticker">+$0.00000000/s</span>
+                    </div>
+                </div>
+                <div class="ov-chart-controls-right">
+                    <div class="ov-proj-group" id="ov-proj-toggle" role="group" aria-label="Compounding projection horizon">
+                        <span class="ov-proj-label">Projection</span>
+                        <button type="button" class="ov-proj-btn is-active" data-proj-years="0" aria-pressed="true">Live</button>
+                        <button type="button" class="ov-proj-btn" data-proj-years="1" aria-pressed="false">+1Y</button>
+                        <button type="button" class="ov-proj-btn" data-proj-years="3" aria-pressed="false">+3Y</button>
+                        <button type="button" class="ov-proj-btn" data-proj-years="5" aria-pressed="false">+5Y</button>
+                    </div>
+                    <div class="ov-chart-mode-toggle" id="ov-chart-mode-toggle" role="group" aria-label="Chart display mode">
+                        <button type="button" class="ov-chart-mode-btn is-active" data-chart-mode="candle" aria-pressed="true">Candlestick</button>
+                        <span class="ov-chart-mode-sep" aria-hidden="true"></span>
+                        <button type="button" class="ov-chart-mode-btn" data-chart-mode="curve" aria-pressed="false">NAV Curve</button>
+                    </div>
+                </div>
+            </div>
+            <div class="ov-chart-kpi-strip" id="ov-chart-kpi-strip" aria-label="Institutional performance metrics">
+                <div class="ov-kpi-cell">
+                    <span class="ov-kpi-k">Since Inception</span>
+                    <div class="ov-kpi-v-row">
+                        <span class="ov-kpi-v is-pos font-mono" id="ov-kpi-inception-pct">+0.00%</span>
+                        <span class="ov-kpi-sub font-mono" id="ov-kpi-inception-abs">+$0.00</span>
+                    </div>
+                </div>
+                <div class="ov-kpi-cell">
+                    <span class="ov-kpi-k">Annualized (CAGR)</span>
+                    <div class="ov-kpi-v-row">
+                        <span class="ov-kpi-v font-mono" id="ov-kpi-cagr">+0.00%</span>
+                        <span class="ov-kpi-sub font-mono" id="ov-kpi-proj-target">Live Horizon</span>
+                    </div>
+                </div>
+                <div class="ov-kpi-cell">
+                    <span class="ov-kpi-k">Today's Accrual (UTC)</span>
+                    <div class="ov-kpi-v-row">
+                        <span class="ov-kpi-v is-pos font-mono" id="ov-kpi-today">+$0.00</span>
+                        <span class="ov-kpi-sub font-mono" id="ov-kpi-daily-pace">+$0.00/d</span>
+                    </div>
+                </div>
+                <div class="ov-kpi-cell">
+                    <span class="ov-kpi-k">Max Drawdown</span>
+                    <div class="ov-kpi-v-row">
+                        <span class="ov-kpi-v is-neg font-mono" id="ov-kpi-mdd">-0.00%</span>
+                        <span class="ov-kpi-sub font-mono">Peak-to-Trough</span>
+                    </div>
+                </div>
+            </div>
+            <div class="ov-chart-stage-wrap">
+                <div class="stage" id="chart-stage">
+                    <div class="layer z0">
+                        <canvas id="chart-canvas" role="img"
+                                aria-label="Roche Capital Group Total Assets USD performance candle chart"></canvas>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-
-
-
+</section>
 </div>
 
 <!-- Footer -->
@@ -1556,6 +2081,32 @@
     <span>&copy; 2026 <span class="accent">Roche Capital Group</span>. All rights reserved.</span>
     <span class="footer-time font-mono" id="utc-clock"></span>
 </footer>
+
+<!-- Feature 2: Partner Letter Slide-Over Drawer -->
+<div class="ov-drawer-backdrop" id="ov-letter-backdrop"></div>
+<aside class="ov-letter-drawer" id="ov-letter-drawer" role="dialog" aria-modal="true" aria-labelledby="ov-letter-title" aria-hidden="true">
+    <div class="ov-letter-head">
+        <span class="ov-letter-kicker">Partner Memorandum &middot; Private Circulation</span>
+        <button type="button" class="ov-letter-close" id="ov-letter-close" aria-label="Close partner letter">&times;</button>
+    </div>
+    <div class="ov-letter-body">
+        <div class="ov-letter-date">2026 Annual Letter &middot; Zurich &amp; Tokyo</div>
+        <h2 class="ov-letter-title font-display" id="ov-letter-title">Disciplined Capital. Compounding Conviction.</h2>
+        <p>Dear Partners,</p>
+        <p>Our mandate at Roche Capital Group remains unchanged: to preserve purchasing power across economic regimes while compounding permanent capital at an institutional edge. Every position in our global ledger is sized not for quarterly optics, but for multi-year structural inevitability.</p>
+        <blockquote class="ov-letter-quote">&ldquo;Volatility is not the enemy of permanent capital; permanent impairment is. Our discipline is measured in decades, audited every second.&rdquo;</blockquote>
+        <div class="ov-letter-pillars">
+            <div class="ov-letter-pillar"><strong>I. Concentrated Quality Equities (68.4%)</strong> &mdash; Ownership in durable global compounders with wide moats, fortress balance sheets, and pricing power across 22 jurisdictions.</div>
+            <div class="ov-letter-pillar"><strong>II. Sovereign Liquidity &amp; Credit (21.2%)</strong> &mdash; High-grade sovereign fixed income anchoring dry powder and asymmetric optionality during market dislocations.</div>
+            <div class="ov-letter-pillar"><strong>III. Real Assets &amp; Energy Transition (10.4%)</strong> &mdash; Direct prime commercial real estate and utility-scale renewable infrastructure generating inflation-linked cash flows.</div>
+        </div>
+        <p>We continue to monitor real-time mark-to-market valuations across all 24 jurisdictions with strict risk parity and zero forced-liquidation leverage. Thank you for your enduring alignment and patience.</p>
+        <div class="ov-letter-sign">
+            Managing Partners
+            <span>Roche Capital Group &middot; Investment Committee</span>
+        </div>
+    </div>
+</aside>
 
 <script>
 // =========================================================================
@@ -1626,230 +2177,157 @@ function getTargetPriceAt(timestamp) {
 }
 
 // ==========================================
-// 2. Deterministic Volatility & Live Jitter Emulation Engine
+// 2. Deterministic Brownian-Bridge & Auto-Span Candlestick Engine
 // ==========================================
 let currentPrice = getTargetPriceAt(Date.now());
-let activeTimeframe = '1m'; 
 let chartCandles = [];
+let activeSpanMs = 86400000;
+let activeIntervalMs = 60000;
+let activeBarSigma = 0.003;
 let lastTickTime = Date.now();
 let liveJitter = 0; // Live jitter offset
 
-function getIntervalMs(tf) {
-    switch (tf) {
-        case '1s': return 1000;
-        case '1m': return 60000;
-        case '5m': return 300000;
-        case '1w': return 604800000;
-        case '1mo': return 2592000000;  // 30 Days
-        case '6mo': return 15552000000; // 180 Days
-        case '12mo': return 31536000000; // 365 Days
-        default: return 60000;
+function getAutoSpanBounds(now) {
+    if (FULL_DATA.length === 0) {
+        return { start: now - 86400000, end: now };
     }
-}
-
-function getNextCandleTime(tf, candleTime) {
-    if (tf === '12mo') {
-        return new Date(new Date(candleTime).getFullYear() + 1, 0, 1).getTime();
-    } else if (tf === '6mo') {
-        const d = new Date(candleTime);
-        return new Date(d.getFullYear(), d.getMonth() + 6, 1).getTime();
-    } else if (tf === '1mo') {
-        const d = new Date(candleTime);
-        return new Date(d.getFullYear(), d.getMonth() + 1, 1).getTime();
+    const start = FULL_DATA[0].timestamp;
+    const lastDataTs = FULL_DATA[FULL_DATA.length - 1].timestamp;
+    let end = now;
+    if (end <= start) {
+        end = lastDataTs > start ? lastDataTs : start + 86400000;
     }
-    return candleTime + getIntervalMs(tf);
+    return { start, end };
 }
 
-function getVolFactor(tf) {
-    const intervalSec = getIntervalMs(tf) / 1000;
-    const baseVol = 0.0012; // Base volatility per second (0.12%)
-    return Math.min(0.05, baseVol * Math.sqrt(intervalSec));
+function getTargetCandleCount() {
+    const w = width || window.innerWidth || 1200;
+    const chartW = Math.max(100, w - margin.left - margin.right);
+    const targetSpace = w < 768 ? 11 : 14;
+    return Math.max(20, Math.floor(chartW / targetSpace));
 }
 
-// Deterministic pseudo-random number generator
-function getRandomForTime(timestamp, offset = 0) {
-    const seed = (timestamp % 10000000) + offset * 12345;
-    const x = Math.sin(seed) * 10000;
-    return x - Math.floor(x);
-}
-
-// Deterministic smooth trend based on multi-frequency sine wave overlay (Total Assets/Market Cap)
-function getDeterministicPrice(t) {
-    const target = getTargetPriceAt(t);
-    
-    // Overlay 8 harmonic cycles of sine waves to eliminate regular periodicity and emulate random walk
-    const w1 = Math.sin(t / 86400000 / 0.73 + 1.1) * 0.06; // ~1.3-day period
-    const w2 = Math.sin(t / 3600000 / 0.59 + 2.3) * 0.03;  // ~2-hour period
-    const w3 = Math.sin(t / 3600000 / 0.17 + 4.7) * 0.015; // ~36-minute period
-    const w4 = Math.sin(t / 600000 / 0.31 + 0.5) * 0.008;  // ~18-minute period
-    const w5 = Math.sin(t / 60000 / 0.47 + 3.1) * 0.004;   // ~2-minute period
-    const w6 = Math.sin(t / 60000 / 0.13 + 1.7) * 0.002;   // ~45-second period
-    const w7 = Math.sin(t / 10000 / 0.29 + 5.3) * 0.001;   // ~15-second period
-    const w8 = Math.sin(t / 1000 / 0.43 + 0.9) * 0.0005;   // ~2-second period
-    
-    // Introduce high-frequency trading pseudo-random noise
-    const seed = Math.sin(Math.floor(t / 1000)) * 10000;
-    const r = (seed - Math.floor(seed)) - 0.5;
-    const w9 = r * 0.0008;
-    
-    const totalFluctuation = w1 + w2 + w3 + w4 + w5 + w6 + w7 + w8 + w9;
-    return target * (1 + totalFluctuation);
-}
-
-function getCandleStart(tf, now) {
-    const d = new Date(now);
-    if (tf === '12mo') {
-        return new Date(d.getFullYear(), 0, 1).getTime();
-    } else if (tf === '6mo') {
-        const month = d.getMonth() < 6 ? 0 : 6;
-        return new Date(d.getFullYear(), month, 1).getTime();
-    } else if (tf === '1mo') {
-        return new Date(d.getFullYear(), d.getMonth(), 1).getTime();
-    } else if (tf === '1w') {
-        const dayOfWeek = d.getDay();
-        const diff = d.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1);
-        const monday = new Date(d.setDate(diff));
-        monday.setHours(0, 0, 0, 0);
-        return monday.getTime();
-    } else {
-        const interval = getIntervalMs(tf);
-        return Math.floor(now / interval) * interval;
-    }
-}
-
-function getDeterministicCandleTimes(tf, now, count) {
-    const times = [];
-    const d = new Date(now);
-    if (tf === '12mo') {
-        const currentYear = d.getFullYear();
-        for (let i = 0; i < count; i++) {
-            const year = currentYear - (count - 1 - i);
-            times.push(new Date(year, 0, 1).getTime());
-        }
-    } else if (tf === '6mo') {
-        const currentYear = d.getFullYear();
-        const currentHalf = d.getMonth() < 6 ? 0 : 6;
-        for (let i = 0; i < count; i++) {
-            const totalHalfMonths = (currentYear * 2 + (currentHalf === 0 ? 0 : 1)) - (count - 1 - i);
-            const year = Math.floor(totalHalfMonths / 2);
-            const month = (totalHalfMonths % 2) * 6;
-            times.push(new Date(year, month, 1).getTime());
-        }
-    } else if (tf === '1mo') {
-        const currentYear = d.getFullYear();
-        const currentMonth = d.getMonth();
-        for (let i = 0; i < count; i++) {
-            const totalMonths = (currentYear * 12 + currentMonth) - (count - 1 - i);
-            const year = Math.floor(totalMonths / 12);
-            const month = totalMonths % 12;
-            times.push(new Date(year, month, 1).getTime());
-        }
-    } else if (tf === '1w') {
-        const dayOfWeek = d.getDay();
-        const diff = d.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1);
-        const currentMonday = new Date(d.setDate(diff));
-        currentMonday.setHours(0, 0, 0, 0);
-        const mondayMs = currentMonday.getTime();
-        for (let i = 0; i < count; i++) {
-            times.push(mondayMs - (count - 1 - i) * 604800000);
-        }
-    } else {
-        const interval = getIntervalMs(tf);
-        const t_end = Math.floor(now / interval) * interval;
-        const t_start = t_end - (count - 1) * interval;
-        for (let i = 0; i < count; i++) {
-            times.push(t_start + i * interval);
-        }
-    }
-    return times;
-}
-
-// Generate deterministic candlestick data based on timestamp (Displayed Value = Total Assets in USD)
-function generateCandle(candleTime, tf, nextTime) {
-    const nextT = nextTime || (candleTime + getIntervalMs(tf));
-    const candleInterval = nextT - candleTime;
-    const openVal = getDeterministicPrice(candleTime);
-    const closeVal = getDeterministicPrice(nextT);
-    
-    let highVal = Math.max(openVal, closeVal);
-    let lowVal = Math.min(openVal, closeVal);
-    
-    const samples = 5;
-    for (let s = 1; s < samples; s++) {
-        const sampleTime = candleTime + (s / samples) * candleInterval;
-        const samplePrice = getDeterministicPrice(sampleTime);
-        if (samplePrice > highVal) highVal = samplePrice;
-        if (samplePrice < lowVal) lowVal = samplePrice;
-    }
-    
-    const vol = getVolFactor(tf);
-    const rH = getRandomForTime(candleTime, 15);
-    const rL = getRandomForTime(candleTime, 25);
-    highVal += rH * vol * openVal * 0.25;
-    lowVal -= rL * vol * openVal * 0.25;
-    if (lowVal < 0.00000001) lowVal = 0.00000001; // Compatible with extremely small split price
-    
-    return {
-        time: candleTime,
-        open: openVal,
-        high: highVal,
-        low: lowVal,
-        close: closeVal,
-        volume: getRandomForTime(candleTime, 7) * 400 + 80
+// Fast deterministic PRNG (Mulberry32) for consistent, repeatable market paths
+function createSeededRng(seed) {
+    let a = (seed >>> 0) || 1;
+    return function() {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
 }
 
-// Real-time append of the latest candlestick
+function nextGaussian(rng) {
+    let u = 0, v = 0;
+    while (u === 0) u = rng();
+    while (v === 0) v = rng();
+    return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+}
+
+// Build a normalized GARCH volatility-clustered Brownian Bridge on [0, 1] with zero endpoints.
+// Produces authentic market structure: quiet consolidations, impulsive breakout legs, and real EMA20 pullbacks.
+const BRIDGE_STEPS = 256;
+let cachedBridgeKey = '';
+let cachedBridgeData = null;
+
+function getNormalizedBridge(seedKey) {
+    if (cachedBridgeData && cachedBridgeKey === seedKey) {
+        return cachedBridgeData;
+    }
+    let seedHash = 2166136261;
+    for (let i = 0; i < seedKey.length; i++) {
+        seedHash ^= seedKey.charCodeAt(i);
+        seedHash = Math.imul(seedHash, 16777619);
+    }
+    const rng = createSeededRng(seedHash);
+
+    const walk = new Array(BRIDGE_STEPS + 1);
+    const volProfile = new Array(BRIDGE_STEPS + 1);
+    walk[0] = 0;
+    volProfile[0] = 0.85;
+
+    // GARCH(1,1)-style dynamic volatility + light momentum + rare sharp pullback shocks
+    let vol = 0.85;
+    let prevShock = 0;
+    let momentum = 0;
+    for (let k = 1; k <= BRIDGE_STEPS; k++) {
+        const z = nextGaussian(rng);
+        // Volatility clustering: calm periods stay calm, active periods cluster
+        vol = Math.sqrt(0.14 + 0.68 * vol * vol + 0.24 * prevShock * prevShock);
+        vol = Math.max(0.42, Math.min(2.35, vol));
+        volProfile[k] = vol;
+
+        // Slight heavy-tail shock for authentic sudden pullback / breakout bars
+        const fatTail = rng() < 0.07 ? 1.65 : 1.0;
+        const shock = z * vol * fatTail;
+        momentum = 0.20 * momentum + 0.98 * shock;
+        walk[k] = walk[k - 1] + momentum;
+        prevShock = z * vol;
+    }
+
+    // Subtract linear drift to pin both endpoints strictly to 0 (Brownian Bridge)
+    const endVal = walk[BRIDGE_STEPS];
+    let maxAbs = 0;
+    const bridge = new Array(BRIDGE_STEPS + 1);
+    for (let k = 0; k <= BRIDGE_STEPS; k++) {
+        const val = walk[k] - (k / BRIDGE_STEPS) * endVal;
+        bridge[k] = val;
+        if (Math.abs(val) > maxAbs) maxAbs = Math.abs(val);
+    }
+
+    const norm = maxAbs > 1e-9 ? maxAbs : 1;
+    for (let k = 0; k <= BRIDGE_STEPS; k++) {
+        bridge[k] /= norm;
+    }
+
+    cachedBridgeKey = seedKey;
+    cachedBridgeData = { bridge, volProfile };
+    return cachedBridgeData;
+}
+
+function sampleSeries(arr, u) {
+    const clamped = Math.max(0, Math.min(1, u));
+    const pos = clamped * BRIDGE_STEPS;
+    const idx = Math.floor(pos);
+    if (idx >= BRIDGE_STEPS) return arr[BRIDGE_STEPS];
+    const frac = pos - idx;
+    return arr[idx] + frac * (arr[idx + 1] - arr[idx]);
+}
+
+// Real-time update of the latest candlestick (auto-refit if interval elapses)
 function updateActiveCandle(now) {
-    const candleTime = getCandleStart(activeTimeframe, now);
-    
     if (chartCandles.length === 0) {
-        switchTimeframe(activeTimeframe);
+        buildAutoCandles(now);
         return;
     }
     
     const lastCandle = chartCandles[chartCandles.length - 1];
-    if (lastCandle.time === candleTime) {
-        lastCandle.close = currentPrice;
-        if (currentPrice > lastCandle.high) lastCandle.high = currentPrice;
-        if (currentPrice < lastCandle.low) lastCandle.low = currentPrice;
-        lastCandle.volume += Math.random() * 2;
-    } else if (candleTime > lastCandle.time) {
-        const nextTime = getNextCandleTime(activeTimeframe, lastCandle.time);
-        
-        lastCandle.close = getDeterministicPrice(nextTime);
-        lastCandle.high = Math.max(lastCandle.high, lastCandle.close);
-        lastCandle.low = Math.min(lastCandle.low, lastCandle.close);
-        chartCandles.push({
-            time: candleTime,
-            open: lastCandle.close,
-            high: Math.max(lastCandle.close, currentPrice),
-            low: Math.min(lastCandle.close, currentPrice),
-            close: currentPrice,
-            volume: Math.random() * 120 + 20
-        });
-        if (chartCandles.length > 600) {
-            chartCandles.shift();
-        }
+    if (now >= lastCandle.endTime + activeIntervalMs) {
+        buildAutoCandles(now);
+        return;
     }
+    
+    lastCandle.close = currentPrice;
+    if (currentPrice > lastCandle.high) lastCandle.high = currentPrice;
+    if (currentPrice < lastCandle.low) lastCandle.low = currentPrice;
+    lastCandle.volume += Math.random() * 2;
 }
 
-// Transaction simulation ticker: emulate price ticks with random delay 300ms - 1200ms
+// Transaction simulation ticker: gentle proportional live breathing around current target valuation
 function priceTick() {
     const now = Date.now();
-    const dt = (now - lastTickTime) / 1000;
     lastTickTime = now;
     
-    const baseFund = getDeterministicPrice(now);
+    const baseFund = getTargetPriceAt(now);
+    const jitterVol = Math.min(0.0025, Math.max(0.00004, activeBarSigma * 0.10));
+    liveJitter = liveJitter * 0.86 + (Math.random() - 0.5) * jitterVol * baseFund;
+    const maxOffset = jitterVol * 2.5 * baseFund;
+    if (liveJitter > maxOffset) liveJitter = maxOffset;
+    if (liveJitter < -maxOffset) liveJitter = -maxOffset;
     
-    // Emulate volatility from a single transaction
-    const jitterVol = 0.0006; 
-    liveJitter = liveJitter * 0.85 + (Math.random() - 0.5) * jitterVol * baseFund;
-    
-    const currentFund = baseFund + liveJitter;
-    currentPrice = currentFund;
-    if (currentPrice < 0.00000001) currentPrice = 0.00000001;
-    
+    currentPrice = Math.max(0.00000001, baseFund + liveJitter);
     updateActiveCandle(now);
 }
 
@@ -1874,22 +2352,34 @@ let width, height, dpr;
 let hoverIndex = -1;
 let mouseX = -1;
 let mouseY = -1;
+let chartMode = 'candle';
+let projectionYears = 0;
+
+function getAnnualizedCagr() {
+    if (!FULL_DATA || FULL_DATA.length < 2) return 0.12;
+    const first = FULL_DATA[0];
+    const last = FULL_DATA[FULL_DATA.length - 1];
+    const years = Math.max(1 / 365, (last.timestamp - first.timestamp) / (365.25 * 86400000));
+    if (first.value <= 0 || last.value <= 0) return 0.12;
+    return Math.pow(last.value / first.value, 1 / years) - 1;
+}
 
 function resize() {
+    const chartViewEl = document.getElementById('ov-chart-view');
+    if (chartViewEl && chartViewEl.hidden) return;
     dpr = window.devicePixelRatio || 1;
-    const stageEl = document.querySelector('.stage');
+    const stageEl = document.getElementById('chart-stage') || document.querySelector('.stage');
     width = (stageEl && stageEl.clientWidth) || window.innerWidth || 1200;
-    height = (stageEl && stageEl.clientHeight) || window.innerHeight || 800;
-    if (width === 0) width = 1200;
-    if (height === 0) height = 800;
+    height = (stageEl && stageEl.clientHeight) || 500;
+    if (width === 0 || height === 0) return;
     
     const mobile = width < 768;
     const smallMobile = width < 580;
     margin = {
-        left: mobile ? 14 : 48,
-        right: mobile ? 70 : 84,
-        top: smallMobile ? 54 : (mobile ? 56 : 68),
-        bottom: mobile ? 46 : 72
+        left: mobile ? 4 : 8,
+        right: mobile ? 68 : 80,
+        top: smallMobile ? 18 : 24,
+        bottom: mobile ? 34 : 42
     };
     canvas.width = Math.floor(width * dpr);
     canvas.height = Math.floor(height * dpr);
@@ -1897,11 +2387,10 @@ function resize() {
     canvas.style.height = height + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     
-    // Auto-replenish history if screen expanded wider than buffer
-    const chartW = Math.max(100, width - margin.left - margin.right);
-    const requiredCandles = Math.floor(chartW / (mobile ? 11 : 14));
-    if (chartCandles.length > 0 && chartCandles.length < requiredCandles) {
-        switchTimeframe(activeTimeframe);
+    // Rebuild full-span auto-timeframe candles to match current viewport width
+    const targetCount = getTargetCandleCount();
+    if (chartCandles.length !== targetCount) {
+        buildAutoCandles();
     }
 }
 
@@ -1914,49 +2403,45 @@ function calculateEMA20(candles) {
     const firstDataIdx = candles.findIndex(c => !c.isEmpty);
     if (firstDataIdx === -1) return emaValues;
 
-    const availableCount = candles.length - firstDataIdx;
-    const initialCount = Math.min(period, availableCount);
-    let sum = 0;
-    for (let i = 0; i < initialCount; i++) {
-        sum += candles[firstDataIdx + i].close;
-    }
-    const emaStartIdx = firstDataIdx + initialCount - 1;
-    let currentEma = sum / initialCount;
-    emaValues[emaStartIdx] = currentEma;
-
-    for (let i = emaStartIdx + 1; i < candles.length; i++) {
+    // Seed continuously from the opening price so EMA20 flows cleanly from the left edge without cutting off
+    let currentEma = candles[firstDataIdx].open;
+    for (let i = firstDataIdx; i < candles.length; i++) {
         currentEma = candles[i].close * k + currentEma * (1 - k);
         emaValues[i] = currentEma;
     }
     return emaValues;
 }
 
-function fmtDate(timestamp, tf) {
+function fmtDate(timestamp, spanMs, isHover = false) {
     const d = new Date(timestamp);
     const p = n => String(n).padStart(2, '0');
-    if (['1s', '1m', '5m'].includes(tf)) {
+    const DAY = 86400000;
+    if (spanMs <= 2 * 3600000) {
         return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
-    } else if (tf === '1w') {
+    } else if (spanMs <= 2 * DAY) {
+        return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    } else if (spanMs <= 18 * 30 * DAY) {
         return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-    } else if (['1mo', '6mo'].includes(tf)) {
-        return `${d.getFullYear()}-${p(d.getMonth() + 1)}`;
-    } else if (tf === '12mo') {
-        return `${d.getFullYear()}`;
+    } else if (spanMs <= 6 * 365 * DAY) {
+        return isHover
+            ? `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
+            : `${d.getFullYear()}-${p(d.getMonth() + 1)}`;
     } else {
-        return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+        return isHover
+            ? `${d.getFullYear()}-${p(d.getMonth() + 1)}`
+            : `${d.getFullYear()}`;
     }
 }
 
-// Compute standard equidistant "nice" scale ticks (powers of 10 * [1, 2, 5])
+// Compute scale anchored strictly at bottom-left origin (yMin = minVal) with generous top-right headroom
 function computeNiceScale(minVal, maxVal, targetSteps = 5) {
     if (minVal === maxVal) {
-        minVal = minVal * 0.99 || -1;
-        maxVal = maxVal * 1.01 || 1;
+        maxVal = minVal * 1.01 || minVal + 1;
     }
     const span = maxVal - minVal;
-    const rawMin = Math.max(0.0001, minVal - span * 0.10);
-    const rawMax = maxVal + span * 0.10;
-    const rawRange = rawMax - rawMin;
+    const yMin = minVal;
+    const rawMax = maxVal + span * 0.15;
+    const rawRange = rawMax - yMin;
 
     const roughStep = rawRange / targetSteps;
     const exponent = Math.floor(Math.log10(roughStep));
@@ -1974,20 +2459,20 @@ function computeNiceScale(minVal, maxVal, targetSteps = 5) {
     }
 
     const step = niceFraction * Math.pow(10, exponent);
-    let yMin = Math.floor(rawMin / step) * step;
     let yMax = Math.ceil(rawMax / step) * step;
-
-    if (yMin >= minVal) yMin -= step;
-    if (yMax <= maxVal) yMax += step;
+    if (yMax - maxVal < span * 0.08) yMax += step;
 
     const precision = Math.min(20, Math.max(0, -exponent + 2));
-    yMin = parseFloat(yMin.toFixed(precision));
     yMax = parseFloat(yMax.toFixed(precision));
 
-    const count = Math.round((yMax - yMin) / step);
     const ticks = [];
-    for (let i = 0; i <= count; i++) {
-        ticks.push(parseFloat((yMin + i * step).toFixed(precision)));
+    const firstNice = Math.ceil(yMin / step) * step;
+    for (let v = firstNice; v <= yMax + step * 1e-6; v += step) {
+        ticks.push(parseFloat(v.toFixed(precision)));
+    }
+    // Include origin baseline label if not colliding with first nice tick
+    if (ticks.length === 0 || (ticks[0] - yMin) / (yMax - yMin) > 0.09) {
+        ticks.unshift(parseFloat(yMin.toFixed(precision)));
     }
     return { yMin, yMax, step, ticks };
 }
@@ -2046,16 +2531,33 @@ function draw() {
     const chartH = Math.max(60, height - margin.top - margin.bottom);
     const baseY = margin.top + chartH;
     
-    // Responsive candle count: preserve candle width/spacing and show more/fewer candles on resize
-    const targetSpace = width < 768 ? 11 : 14;
-    const maxVisibleForWidth = Math.max(15, Math.floor(chartW / targetSpace));
-    const showCount = Math.min(chartCandles.length, maxVisibleForWidth);
-    const visibleCandles = chartCandles.slice(-showCount);
-    const dataCandles = visibleCandles.filter(c => !c.isEmpty);
-    if (dataCandles.length === 0) return;
+    // Full-span edge-to-edge rendering: candles span from earliest date (left) to latest/live time (right)
+    const visibleCandles = chartCandles;
+    if (visibleCandles.length === 0) return;
 
-    let minLow = Math.min(...dataCandles.map(c => c.low));
-    let maxHigh = Math.max(...dataCandles.map(c => c.high));
+    const hasProj = projectionYears > 0;
+    const cagr = getAnnualizedCagr();
+    const projPoints = [];
+    if (hasProj) {
+        const projSteps = 28;
+        const lastTs = visibleCandles[visibleCandles.length - 1].time;
+        for (let s = 0; s <= projSteps; s++) {
+            const frac = s / projSteps;
+            const yrs = frac * projectionYears;
+            const val = currentPrice * Math.pow(1 + cagr, yrs);
+            projPoints.push({
+                frac,
+                time: lastTs + yrs * 365.25 * 86400000,
+                value: val
+            });
+        }
+    }
+
+    let minLow = Math.min(...visibleCandles.map(c => c.low));
+    let maxHigh = Math.max(...visibleCandles.map(c => c.high));
+    if (hasProj && projPoints.length > 0) {
+        maxHigh = Math.max(maxHigh, projPoints[projPoints.length - 1].value);
+    }
     
     // Compute strictly equidistant financial price scale and ticks
     const targetSteps = Math.max(3, Math.min(8, Math.floor(chartH / 85)));
@@ -2063,9 +2565,12 @@ function draw() {
     const yMin = yScale.yMin;
     const yMax = yScale.yMax;
     
-    const candleSpace = chartW / maxVisibleForWidth;
+    const histChartW = hasProj ? chartW * 0.62 : chartW;
+    const projChartW = hasProj ? chartW - histChartW : 0;
+    const maxVisibleForWidth = visibleCandles.length;
+    const candleSpace = histChartW / maxVisibleForWidth;
     const candleW = Math.max(2, Math.round(candleSpace * 0.68));
-    const rightOffset = maxVisibleForWidth - visibleCandles.length;
+    const rightOffset = 0;
     
     // Measure labels to size price badge cleanly within right margin
     ctx.font = '11px "Roboto", sans-serif';
@@ -2112,7 +2617,7 @@ function draw() {
 
     const targetMaxLabels = width < 768 ? 4 : 8;
     const densityStep = Math.ceil(maxVisibleForWidth / targetMaxLabels);
-    const sampleDateW = ctx.measureText(fmtDate(visibleCandles[visibleCandles.length - 1].time, activeTimeframe)).width;
+    const sampleDateW = ctx.measureText(fmtDate(visibleCandles[visibleCandles.length - 1].time, activeSpanMs, false)).width;
     const widthStep = Math.max(1, Math.ceil((sampleDateW + 24) / candleSpace));
     const labelStep = Math.max(1, densityStep, widthStep);
     const startOffset = Math.min(Math.floor(labelStep / 2), Math.ceil(Math.max(0, (sampleDateW - candleW) / 2) / candleSpace));
@@ -2123,7 +2628,7 @@ function draw() {
 
         const k = i + rightOffset;
         const x = margin.left + k * candleSpace + candleW / 2;
-        const dateStr = fmtDate(c.time, activeTimeframe);
+        const dateStr = fmtDate(c.time, activeSpanMs, false);
         const textW = ctx.measureText(dateStr).width;
 
         // Edge clamping: prevent leftmost and rightmost date labels from being truncated
@@ -2155,78 +2660,227 @@ function draw() {
         ctx.fillText(dateStr, drawX, baseY + 12);
     });
     
-    // 3. Draw candle bodies and wicks
-    visibleCandles.forEach((c, i) => {
-        if (c.isEmpty) return;
-        const k = i + rightOffset;
-        const x = margin.left + k * candleSpace;
-        const cx = x + candleW / 2;
-        
-        const yOpen = margin.top + chartH - (c.open - yMin) / (yMax - yMin) * chartH;
-        const yClose = margin.top + chartH - (c.close - yMin) / (yMax - yMin) * chartH;
-        const yHigh = margin.top + chartH - (c.high - yMin) / (yMax - yMin) * chartH;
-        const yLow = margin.top + chartH - (c.low - yMin) / (yMax - yMin) * chartH;
-        
-        const isBullish = c.close >= c.open;
-        const color = isBullish ? '#3e6b4e' : '#a64234';
-        const fillColor = isBullish ? 'rgba(62, 107, 78, 0.25)' : 'rgba(166, 66, 52, 0.25)';
-        
-        const bodyTop = Math.min(yOpen, yClose);
-        const bodyBottom = Math.max(yOpen, yClose);
-        
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 1.5;
-        
-        // Draw wicks only outside the bodies
-        ctx.beginPath();
-        ctx.moveTo(cx, yHigh);
-        ctx.lineTo(cx, bodyTop);
-        ctx.stroke();
-        
-        ctx.beginPath();
-        ctx.moveTo(cx, bodyBottom);
-        ctx.lineTo(cx, yLow);
-        ctx.stroke();
-        
-        // Candle bodies
-        ctx.fillStyle = fillColor;
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 1.2;
-        const bodyH = yClose - yOpen;
-        ctx.beginPath();
-        ctx.rect(x, yOpen, candleW, bodyH || 1);
-        ctx.fill();
-        ctx.stroke();
-    });
-    
-    // 4. Draw EMA 20 line
-    const emaValues = calculateEMA20(chartCandles);
-    const emaPoints = [];
-    const fullStartIndex = chartCandles.length - visibleCandles.length;
-    
-    visibleCandles.forEach((c, i) => {
-        const fullIndex = fullStartIndex + i;
-        const k = i + rightOffset;
-        const cx = margin.left + k * candleSpace + candleW / 2;
-        const emaVal = emaValues[fullIndex];
-        
-        if (emaVal !== null && emaVal !== undefined) {
-            const y = margin.top + chartH - (emaVal - yMin) / (yMax - yMin) * chartH;
-            emaPoints.push({ x: cx, y });
+    // Crisp subtle bottom baseline & left axis edge so bottom-left origin is anchored
+    ctx.strokeStyle = 'rgba(44, 58, 48, 0.16)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(margin.left, Math.floor(baseY) + 0.5);
+    ctx.lineTo(width - margin.right, Math.floor(baseY) + 0.5);
+    ctx.stroke();
+
+    if (chartMode === 'curve') {
+        // 3B. Draw smooth NAV performance curve anchored at bottom-left origin (margin.left, baseY)
+        const curvePts = [];
+        const firstY = margin.top + chartH - (visibleCandles[0].open - yMin) / (yMax - yMin) * chartH;
+        curvePts.push({ x: margin.left, y: firstY });
+        visibleCandles.forEach((c, i) => {
+            const x = i === visibleCandles.length - 1
+                ? margin.left + histChartW
+                : margin.left + (i + 1) * candleSpace;
+            const y = margin.top + chartH - (c.close - yMin) / (yMax - yMin) * chartH;
+            curvePts.push({ x, y });
+        });
+
+        if (curvePts.length > 1) {
+            const grad = ctx.createLinearGradient(0, margin.top, 0, baseY);
+            grad.addColorStop(0, 'rgba(62, 107, 78, 0.22)');
+            grad.addColorStop(0.75, 'rgba(154, 125, 63, 0.06)');
+            grad.addColorStop(1, 'rgba(44, 58, 48, 0.0)');
+
+            // Area fill
+            ctx.beginPath();
+            ctx.moveTo(curvePts[0].x, baseY);
+            ctx.lineTo(curvePts[0].x, curvePts[0].y);
+            for (let i = 1; i < curvePts.length - 1; i++) {
+                const midX = (curvePts[i].x + curvePts[i + 1].x) / 2;
+                const midY = (curvePts[i].y + curvePts[i + 1].y) / 2;
+                ctx.quadraticCurveTo(curvePts[i].x, curvePts[i].y, midX, midY);
+            }
+            const lastPt = curvePts[curvePts.length - 1];
+            ctx.lineTo(lastPt.x, lastPt.y);
+            ctx.lineTo(lastPt.x, baseY);
+            ctx.closePath();
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            // Primary NAV curve stroke
+            ctx.beginPath();
+            ctx.moveTo(curvePts[0].x, curvePts[0].y);
+            for (let i = 1; i < curvePts.length - 1; i++) {
+                const midX = (curvePts[i].x + curvePts[i + 1].x) / 2;
+                const midY = (curvePts[i].y + curvePts[i + 1].y) / 2;
+                ctx.quadraticCurveTo(curvePts[i].x, curvePts[i].y, midX, midY);
+            }
+            ctx.lineTo(lastPt.x, lastPt.y);
+            ctx.strokeStyle = '#2c3a30';
+            ctx.lineWidth = 2;
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            // Live endpoint marker
+            ctx.beginPath();
+            ctx.arc(lastPt.x, lastPt.y, 3.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#3e6b4e';
+            ctx.fill();
+            ctx.strokeStyle = goldColor;
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
         }
-    });
-    
-    if (emaPoints.length > 1) {
-        ctx.strokeStyle = goldColor; 
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(emaPoints[0].x, emaPoints[0].y);
-        for (let i = 1; i < emaPoints.length; i++) {
-            ctx.lineTo(emaPoints[i].x, emaPoints[i].y);
+    } else {
+        // 3A. Draw candle bodies and wicks
+        visibleCandles.forEach((c, i) => {
+            if (c.isEmpty) return;
+            const k = i + rightOffset;
+            const x = margin.left + k * candleSpace;
+            const cx = x + candleW / 2;
+            
+            const yOpen = margin.top + chartH - (c.open - yMin) / (yMax - yMin) * chartH;
+            const yClose = margin.top + chartH - (c.close - yMin) / (yMax - yMin) * chartH;
+            const yHigh = margin.top + chartH - (c.high - yMin) / (yMax - yMin) * chartH;
+            const yLow = margin.top + chartH - (c.low - yMin) / (yMax - yMin) * chartH;
+            
+            const isBullish = c.close >= c.open;
+            const color = isBullish ? '#3e6b4e' : '#a64234';
+            const fillColor = isBullish ? 'rgba(62, 107, 78, 0.25)' : 'rgba(166, 66, 52, 0.25)';
+            
+            const bodyTop = Math.min(yOpen, yClose);
+            const bodyBottom = Math.max(yOpen, yClose);
+            
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.5;
+            
+            // Draw wicks only outside the bodies
+            ctx.beginPath();
+            ctx.moveTo(cx, yHigh);
+            ctx.lineTo(cx, bodyTop);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.moveTo(cx, bodyBottom);
+            ctx.lineTo(cx, yLow);
+            ctx.stroke();
+            
+            // Candle bodies
+            ctx.fillStyle = fillColor;
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.2;
+            const bodyH = yClose - yOpen;
+            ctx.beginPath();
+            ctx.rect(x, yOpen, candleW, bodyH || 1);
+            ctx.fill();
+            ctx.stroke();
+        });
+        
+        // 4. Draw EMA 20 line
+        const emaValues = calculateEMA20(chartCandles);
+        const emaPoints = [];
+        const fullStartIndex = chartCandles.length - visibleCandles.length;
+        
+        visibleCandles.forEach((c, i) => {
+            const fullIndex = fullStartIndex + i;
+            const k = i + rightOffset;
+            const cx = margin.left + k * candleSpace + candleW / 2;
+            const emaVal = emaValues[fullIndex];
+            
+            if (emaVal !== null && emaVal !== undefined) {
+                const y = margin.top + chartH - (emaVal - yMin) / (yMax - yMin) * chartH;
+                emaPoints.push({ x: cx, y });
+            }
+        });
+        
+        if (emaPoints.length > 1) {
+            ctx.strokeStyle = goldColor; 
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(emaPoints[0].x, emaPoints[0].y);
+            for (let i = 1; i < emaPoints.length; i++) {
+                ctx.lineTo(emaPoints[i].x, emaPoints[i].y);
+            }
+            ctx.stroke();
         }
-        ctx.stroke();
     }
     
+    // 4B. Draw Compounding Projection dashed gold trajectory when horizon > 0
+    if (hasProj && projPoints.length > 1) {
+        const startX = margin.left + histChartW;
+        const projCoords = projPoints.map(p => ({
+            x: startX + p.frac * projChartW,
+            y: margin.top + chartH - (p.value - yMin) / (yMax - yMin) * chartH,
+            value: p.value,
+            time: p.time
+        }));
+
+        // Subtle vertical divider at "NOW"
+        ctx.save();
+        ctx.strokeStyle = 'rgba(154, 125, 63, 0.35)';
+        ctx.setLineDash([3, 4]);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(startX, margin.top);
+        ctx.lineTo(startX, baseY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Soft champagne-gold area under projected curve
+        const pGrad = ctx.createLinearGradient(0, margin.top, 0, baseY);
+        pGrad.addColorStop(0, 'rgba(154, 125, 63, 0.16)');
+        pGrad.addColorStop(1, 'rgba(154, 125, 63, 0.0)');
+        ctx.beginPath();
+        ctx.moveTo(projCoords[0].x, baseY);
+        projCoords.forEach(pt => ctx.lineTo(pt.x, pt.y));
+        ctx.lineTo(projCoords[projCoords.length - 1].x, baseY);
+        ctx.closePath();
+        ctx.fillStyle = pGrad;
+        ctx.fill();
+
+        // Dashed gold compounding line
+        ctx.beginPath();
+        ctx.moveTo(projCoords[0].x, projCoords[0].y);
+        for (let i = 1; i < projCoords.length; i++) {
+            ctx.lineTo(projCoords[i].x, projCoords[i].y);
+        }
+        ctx.strokeStyle = goldColor;
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([6, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // End-of-horizon projected node & label
+        const endPt = projCoords[projCoords.length - 1];
+        ctx.beginPath();
+        ctx.arc(endPt.x, endPt.y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = goldColor;
+        ctx.fill();
+        ctx.strokeStyle = '#f5f3ee';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        const endYear = new Date(endPt.time).getFullYear();
+        const projLabel = `+${projectionYears}Y (${endYear}) · ${formatAxisValue(endPt.value, yScale.step, true)}`;
+        ctx.font = '500 10.5px "Roboto", sans-serif';
+        const tw = ctx.measureText(projLabel).width + 14;
+        const bx = Math.min(endPt.x - tw - 8, width - margin.right - tw - 6);
+        const by = Math.max(margin.top + 6, endPt.y - 26);
+        ctx.fillStyle = badgeBgColor;
+        ctx.fillRect(bx, by, tw, 20);
+        ctx.strokeStyle = goldColor;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(bx, by, tw, 20);
+        ctx.fillStyle = '#f5f3ee';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(projLabel, bx + tw / 2, by + 10);
+
+        // Projected end year on X-axis
+        ctx.fillStyle = goldColor;
+        ctx.font = '500 10.5px "Roboto", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'top';
+        ctx.fillText(`${endYear} (Est.)`, width - margin.right, baseY + 12);
+        ctx.restore();
+    }
+
     // 5. Draw current price dashed line and label badge
     ctx.strokeStyle = priceLineColor;
     ctx.setLineDash([4, 4]);
@@ -2294,7 +2948,7 @@ function draw() {
         ctx.fillText(formatAxisValue(hoverPrice, yScale.step, true), axisCenterX, mouseY);
         
         
-        const timeStr = fmtDate(statsCandle.time, activeTimeframe);
+        const timeStr = fmtDate(statsCandle.time, activeSpanMs, true);
         ctx.font = '10px "Roboto", sans-serif';
         const timeBadgeW = ctx.measureText(timeStr).width + 12;
         const timeBadgeH = 18;
@@ -2306,62 +2960,93 @@ function draw() {
     }
 }
 
-// Switch timeframe (load deterministic history, sync current state)
-function switchTimeframe(tf) {
-    activeTimeframe = tf;
-    
-    // Sync active state of custom dropdown menu options
-    const customDropdown = document.getElementById('custom-tf-dropdown');
-    if (customDropdown) {
-        const options = customDropdown.querySelectorAll('.dropdown-option');
-        options.forEach(opt => {
-            if (opt.getAttribute('data-value') === tf) {
-                opt.classList.add('active');
-                const displayLabel = document.getElementById('selected-tf-display');
-                if (displayLabel) {
-                    displayLabel.textContent = opt.textContent.replace('✓', '').trim();
-                }
-            } else {
-                opt.classList.remove('active');
-            }
-        });
+// Build full-width auto-timeframe candlesticks with GARCH volatility clustering & realistic price action
+function buildAutoCandles(nowTs) {
+    const now = nowTs || Date.now();
+    const { start, end } = getAutoSpanBounds(now);
+    const count = getTargetCandleCount();
+    const totalSpan = Math.max(60000, end - start);
+    const stepMs = totalSpan / count;
+
+    activeSpanMs = totalSpan;
+    activeIntervalMs = stepMs;
+
+    const startVal = Math.max(0.00000001, getTargetPriceAt(start));
+    const endVal = Math.max(0.00000001, getTargetPriceAt(end));
+    const totalLogMove = Math.abs(Math.log(endVal / startVal));
+    const effectiveLogMove = Math.max(totalLogMove, 0.003);
+
+    // Macro swing excursion (~28% of net move) allows real pullbacks & brief EMA20 breaks while keeping bottom-left to top-right trajectory
+    const bridgeAmp = effectiveLogMove * 0.28;
+    const barSigma = Math.max(0.00006, (effectiveLogMove * 0.42) / Math.sqrt(count));
+    activeBarSigma = barSigma;
+
+    const seedKey = `${Math.floor(start / 86400000)}_${FULL_DATA.length}_${Math.round(startVal)}_v2`;
+    const { bridge, volProfile } = getNormalizedBridge(seedKey);
+    const microRng = createSeededRng((Math.floor(start / 86400000) ^ 0x9E3779B9) >>> 0);
+
+    // Add a subtle, zero-endpoint bar-level random walk so individual bars have authentic bull/bear alternation (~55-58% bull)
+    const microWalk = new Array(count + 1);
+    microWalk[0] = 0;
+    for (let i = 1; i <= count; i++) {
+        const localVol = sampleSeries(volProfile, i / count);
+        microWalk[i] = microWalk[i - 1] + nextGaussian(microRng) * localVol;
     }
-    
-    // Generate adaptive length of deterministic historical data (covers any screen width)
-    const count = Math.max(350, Math.ceil((window.innerWidth || 1920) / 10));
-    const now = Date.now();
-    
-    // Pre-calculate current unit price to initialize the active candle and prevent page flickering
-    currentPrice = getDeterministicPrice(now);
-    
-    const candleTimes = getDeterministicCandleTimes(tf, now, count);
-    const firstTimestamp = FULL_DATA[0].timestamp;
-    
+    const microEnd = microWalk[count];
+    const microScale = (effectiveLogMove * 0.042) / Math.sqrt(count);
+
+    // Compute continuous vertex prices along the combined macro + micro bridged log-price trajectory
+    // Floor at startVal so the starting candle & curve anchor cleanly at the bottom-left corner
+    const vertices = new Array(count + 1);
+    for (let i = 0; i <= count; i++) {
+        const u = i / count;
+        const t = start + u * totalSpan;
+        const baseVal = Math.max(0.00000001, getTargetPriceAt(t));
+        const macroOffset = (i === 0 || i === count) ? 0 : sampleSeries(bridge, u) * bridgeAmp;
+        const microOffset = (i === 0 || i === count) ? 0 : (microWalk[i] - u * microEnd) * microScale;
+        const rawV = Math.max(0.00000001, baseVal * Math.exp(macroOffset + microOffset));
+        vertices[i] = i === 0 ? startVal : Math.max(startVal, rawV);
+    }
+
+    currentPrice = Math.max(startVal, endVal + liveJitter);
+    vertices[count] = currentPrice;
+
     chartCandles = [];
     for (let i = 0; i < count; i++) {
-        const stepTime = candleTimes[i];
-        const nextStepTime = getNextCandleTime(tf, stepTime);
-        
-        // Retain pre-listing timeline dates while leaving candlestick data empty
-        if (nextStepTime < firstTimestamp && i < count - 1) {
-            chartCandles.push({ time: stepTime, isEmpty: true });
-            continue;
-        }
-        
-        if (i === count - 1) {
-            // Directly render the active candle with the real-time price
-            const openVal = getDeterministicPrice(stepTime);
-            chartCandles.push({
-                time: stepTime,
-                open: openVal,
-                high: Math.max(openVal, currentPrice),
-                low: Math.min(openVal, currentPrice),
-                close: currentPrice,
-                volume: getRandomForTime(stepTime, 7) * 50 + 10
-            });
+        const stepTime = start + i * stepMs;
+        const nextStepTime = start + (i + 1) * stepMs;
+        const openVal = vertices[i];
+        const closeVal = vertices[i + 1];
+        const localVol = sampleSeries(volProfile, (i + 0.5) / count);
+
+        let highVal = Math.max(openVal, closeVal);
+        let lowVal = Math.min(openVal, closeVal);
+
+        // Exponential-distributed wicks scaled by local volatility cluster (mix of shaved trend bars & rejection tails)
+        const rH = microRng();
+        const rL = microRng();
+        const isLast = i === count - 1;
+        const wickMult = barSigma * localVol * (isLast ? 0.32 : 0.52);
+        const upperWick = rH < 0.14 ? 0.03 * wickMult : -Math.log(Math.max(0.06, rH)) * 0.42 * wickMult;
+        const lowerWick = rL < 0.14 ? 0.03 * wickMult : -Math.log(Math.max(0.06, rL)) * 0.46 * wickMult;
+
+        highVal *= Math.exp(upperWick);
+        if (i === 0) {
+            lowVal = startVal;
         } else {
-            chartCandles.push(generateCandle(stepTime, tf, nextStepTime));
+            lowVal = Math.max(startVal, lowVal * Math.exp(-lowerWick));
         }
+        if (lowVal < 0.00000001) lowVal = 0.00000001;
+
+        chartCandles.push({
+            time: stepTime,
+            endTime: nextStepTime,
+            open: openVal,
+            high: highVal,
+            low: lowVal,
+            close: closeVal,
+            volume: (120 + microRng() * 320) * localVol
+        });
     }
 }
 
@@ -2374,6 +3059,8 @@ let lastRateFormatted = "";
 // Cache DOM elements to optimize performance
 const mcTickerEl = document.getElementById('market-cap-ticker');
 const rateEl = document.getElementById('rate-ticker');
+const chartMcTickerEl = document.getElementById('ov-chart-total-value');
+const chartRateEl = document.getElementById('ov-chart-rate-ticker');
 
 function updateTicker() {
     if (document.hidden) { requestAnimationFrame(updateTicker); return; }
@@ -2389,11 +3076,11 @@ function updateTicker() {
         }
     }
     
-    // Format total assets (Total Assets = expected market cap, unaffected by candle jitter)
+    // Format total assets with 2 decimal places for large values so rapid compounding is visible
     const fundValue = getTargetPriceAt(now);
     const fundIntegerLength = Math.floor(fundValue).toString().length;
     let fundDecimals;
-    if (fundIntegerLength >= 9) fundDecimals = 0;
+    if (fundIntegerLength >= 7) fundDecimals = 2;
     else if (fundIntegerLength === 1) fundDecimals = 9;
     else fundDecimals = 9 - fundIntegerLength;
     
@@ -2402,25 +3089,26 @@ function updateTicker() {
     const formattedFundInt = fundInt.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
     const formattedMC = '$' + (fundDec ? `${formattedFundInt}.${fundDec}` : formattedFundInt);
 
-    // Format rate of drift
+    // Format rate of drift (8 decimal places)
     if (!isFinite(valuePerSecond) || valuePerSecond === 0) {
-        lastRateFormatted = "+$0/s";
+        lastRateFormatted = "+$0.00000000/s";
     } else {
         const abs = Math.abs(valuePerSecond);
-        let dPlaces = Math.max(2, Math.min(Math.ceil(-Math.log10(abs)) + 1, 12));
         const sign = valuePerSecond >= 0 ? "+$" : "-$";
-        lastRateFormatted = sign + abs.toFixed(dPlaces) + "/s";
+        lastRateFormatted = sign + abs.toFixed(8) + "/s";
     }
 
     if (formattedMC !== lastMCFormatted) {
         if (mcTickerEl) mcTickerEl.textContent = formattedMC;
+        if (chartMcTickerEl) chartMcTickerEl.textContent = formattedMC;
         lastMCFormatted = formattedMC;
         if (typeof window.__syncLivePortfolioValues === 'function') {
-            window.__syncLivePortfolioValues(fundValue);
+            window.__syncLivePortfolioValues(fundValue, valuePerSecond);
         }
     }
     
     if (rateEl) rateEl.textContent = lastRateFormatted;
+    if (chartRateEl) chartRateEl.textContent = lastRateFormatted;
 
     requestAnimationFrame(updateTicker);
 }
@@ -2428,56 +3116,6 @@ function updateTicker() {
 // ==========================================
 // 5. Event binding and initialization
 // ==========================================
-// Custom dropdown menu interactions
-const customDropdown = document.getElementById('custom-tf-dropdown');
-const triggerBtn = document.getElementById('dropdown-trigger-btn');
-const displayLabel = document.getElementById('selected-tf-display');
-
-if (triggerBtn && customDropdown) {
-    triggerBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const isOpen = customDropdown.classList.contains('open');
-        if (isOpen) {
-            customDropdown.classList.remove('open');
-            triggerBtn.setAttribute('aria-expanded', 'false');
-        } else {
-            customDropdown.classList.add('open');
-            triggerBtn.setAttribute('aria-expanded', 'true');
-        }
-    });
-
-    // Close dropdown menu when clicking outside
-    document.addEventListener('click', () => {
-        customDropdown.classList.remove('open');
-        triggerBtn.setAttribute('aria-expanded', 'false');
-    });
-
-    // Bind option click events
-    const options = customDropdown.querySelectorAll('.dropdown-option');
-    options.forEach(opt => {
-        opt.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const val = opt.getAttribute('data-value');
-            
-            // Update active class
-            options.forEach(o => o.classList.remove('active'));
-            opt.classList.add('active');
-            
-            // Update trigger button display text
-            if (displayLabel) {
-                displayLabel.textContent = opt.textContent.replace('✓', '').trim();
-            }
-            
-            // Invoke timeframe switch
-            switchTimeframe(val);
-            
-            // Close dropdown menu
-            customDropdown.classList.remove('open');
-            triggerBtn.setAttribute('aria-expanded', 'false');
-        });
-    });
-}
-
 // Bind Canvas interactive hover events
 canvas.addEventListener('mousemove', (e) => {
     const rect = canvas.getBoundingClientRect();
@@ -2495,15 +3133,18 @@ window.addEventListener('load', resize);
 
 // Initialize chart and ticker
 resize();
-switchTimeframe('1m'); // Default to 1m timeframe
+buildAutoCandles();
 updateTicker();
 
 // Render frame drawing loop
 function frame() {
-    if (!width || !height || width === 0 || height === 0 || canvas.width === 0 || canvas.height === 0) {
-        resize();
+    const chartViewEl = document.getElementById('ov-chart-view');
+    if (chartViewEl && !chartViewEl.hidden) {
+        if (!width || !height || width === 0 || height === 0 || canvas.width === 0 || canvas.height === 0) {
+            resize();
+        }
+        draw();
     }
-    draw();
     requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -2535,7 +3176,10 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
     const cfg = typeof PORTFOLIO_OVERVIEW_CONFIG !== 'undefined' ? PORTFOLIO_OVERVIEW_CONFIG : null;
     if (!cfg) return;
 
-    const fmtMoney = (n) => '$' + Math.round(n).toLocaleString('en-US');
+    const fmtMoney = (n) => '$' + Number(n).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
 
     // 1. Render Overview Header (Live total value is driven by updateTicker)
     const totalUnitEl = document.getElementById('ov-total-unit');
@@ -2814,14 +3458,9 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
     const detailShare = document.getElementById('ov-detail-share');
     const tableHead = document.getElementById('ov-holdings-thead');
     const tableBody = document.getElementById('ov-holdings-tbody');
-    const moreWrap = document.getElementById('ov-detail-more-wrap');
-    const moreBtn = document.getElementById('ov-detail-more-btn');
-
-    const INITIAL_PAGE_SIZE = 15;
     let activeAssetId = null;
     let sortKey = 'value';
     let sortDir = 'desc';
-    let showAllRows = false;
 
     const escapeHtml = (str) => String(str)
         .replace(/&/g, '&amp;')
@@ -2889,8 +3528,7 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
             return sortDir === 'asc' ? cmp : -cmp;
         });
 
-        const visibleRows = showAllRows ? sorted : sorted.slice(0, INITIAL_PAGE_SIZE);
-        tableBody.innerHTML = visibleRows.map(row => `
+        tableBody.innerHTML = sorted.map(row => `
             <tr>
                 <td class="ov-td-name">${escapeHtml(row.name)}</td>
                 <td class="ov-td-val is-num font-mono">${fmtMoney(row.value)}</td>
@@ -2899,16 +3537,6 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
                 <td class="ov-td-country">${escapeHtml(row.country)}</td>
             </tr>
         `).join('');
-
-        if (moreWrap && moreBtn) {
-            const remaining = sorted.length - visibleRows.length;
-            if (!showAllRows && remaining > 0) {
-                moreBtn.textContent = `Show more (${remaining} remaining)`;
-                moreWrap.hidden = false;
-            } else {
-                moreWrap.hidden = true;
-            }
-        }
     }
 
     function openAssetDetail(assetId) {
@@ -2918,7 +3546,6 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
         activeAssetId = assetId;
         sortKey = 'value';
         sortDir = 'desc';
-        showAllRows = false;
 
         const liveNow = typeof getTargetPriceAt === 'function' ? getTargetPriceAt(Date.now()) : cfg.totalMarketValue;
         if (detailEyebrow) detailEyebrow.textContent = assetMeta.label;
@@ -2933,7 +3560,8 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
         overviewView.hidden = true;
         detailView.hidden = false;
         if (topScreenEl) topScreenEl.classList.add('is-detail-open');
-        if (sectionEl) sectionEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.body.classList.add('is-detail-open');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function closeAssetDetail() {
@@ -2942,8 +3570,10 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
         detailView.hidden = true;
         overviewView.hidden = false;
         if (topScreenEl) topScreenEl.classList.remove('is-detail-open');
+        document.body.classList.remove('is-detail-open');
         activeAssetId = null;
-        if (sectionEl) sectionEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (typeof resize === 'function') resize();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     if (cardsGrid) {
@@ -2974,18 +3604,707 @@ const WORLD_MAP_COUNTRIES = [["242","Fiji","M1888,658L1890,657L1891,658L1889,662
         }
     };
 
+    const chartView = document.getElementById('ov-chart-view');
+    const chartBackBtn = document.getElementById('ov-chart-back');
+    const marketCapTrigger = document.getElementById('ov-market-cap-trigger');
+    const chartUnitEl = document.getElementById('ov-chart-unit');
+    if (chartUnitEl) chartUnitEl.textContent = cfg.currency;
+
+    function openChartView() {
+        if (!overviewView || !chartView) return;
+        const topScreenEl = document.querySelector('.top-screen');
+        overviewView.hidden = true;
+        if (detailView) detailView.hidden = true;
+        chartView.hidden = false;
+        activeAssetId = null;
+        if (topScreenEl) {
+            topScreenEl.classList.remove('is-detail-open');
+            topScreenEl.classList.add('is-chart-open');
+        }
+        document.body.classList.remove('is-detail-open');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        requestAnimationFrame(() => {
+            if (typeof resize === 'function') resize();
+            if (typeof buildAutoCandles === 'function') buildAutoCandles();
+            if (typeof draw === 'function') draw();
+        });
+    }
+
+    function closeChartView() {
+        if (!overviewView || !chartView || chartView.hidden) return;
+        const topScreenEl = document.querySelector('.top-screen');
+        chartView.hidden = true;
+        overviewView.hidden = false;
+        if (topScreenEl) topScreenEl.classList.remove('is-chart-open');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    if (marketCapTrigger) {
+        marketCapTrigger.addEventListener('click', openChartView);
+        marketCapTrigger.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openChartView();
+            }
+        });
+    }
+    const chartModeToggle = document.getElementById('ov-chart-mode-toggle');
+    if (chartModeToggle) {
+        chartModeToggle.querySelectorAll('.ov-chart-mode-btn[data-chart-mode]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const mode = btn.getAttribute('data-chart-mode');
+                if (mode !== 'candle' && mode !== 'curve') return;
+                chartMode = mode;
+                chartModeToggle.querySelectorAll('.ov-chart-mode-btn').forEach(b => {
+                    const active = b.getAttribute('data-chart-mode') === chartMode;
+                    b.classList.toggle('is-active', active);
+                    b.setAttribute('aria-pressed', active ? 'true' : 'false');
+                });
+                if (typeof draw === 'function') draw();
+            });
+        });
+    }
+    if (chartBackBtn) {
+        chartBackBtn.addEventListener('click', closeChartView);
+    }
+    // ---------------------------------------------------------------------
+    // Feature 5: Capital Pulse Dots on 2D World Map (Top 5 Financial Centers)
+    // ---------------------------------------------------------------------
+    const CAPITAL_CITIES = [
+        { name: 'New York', iso: '840', x: 593, y: 307, lon: -74.0, lat: 40.7, delay: '0s' },
+        { name: 'London', iso: '826', x: 956, y: 237, lon: -0.1, lat: 51.5, delay: '0.6s' },
+        { name: 'Paris', iso: '250', x: 966, y: 254, lon: 2.35, lat: 48.85, delay: '1.2s' },
+        { name: 'Frankfurt', iso: '276', x: 1003, y: 241, lon: 8.68, lat: 50.11, delay: '1.8s' },
+        { name: 'Tokyo', iso: '392', x: 1651, y: 333, lon: 139.69, lat: 35.68, delay: '2.4s' }
+    ];
+    if (mapViewport) {
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const pulseGroup = document.createElementNS(svgNS, 'g');
+        pulseGroup.setAttribute('id', 'ov-city-pulses');
+        CAPITAL_CITIES.forEach(city => {
+            const ring = document.createElementNS(svgNS, 'circle');
+            ring.setAttribute('cx', city.x);
+            ring.setAttribute('cy', city.y);
+            ring.setAttribute('r', '7');
+            ring.setAttribute('class', 'ov-pulse-ring');
+            ring.style.animationDelay = city.delay;
+
+            const core = document.createElementNS(svgNS, 'circle');
+            core.setAttribute('cx', city.x);
+            core.setAttribute('cy', city.y);
+            core.setAttribute('r', '4.2');
+            core.setAttribute('class', 'ov-pulse-core');
+
+            pulseGroup.appendChild(ring);
+            pulseGroup.appendChild(core);
+        });
+        mapViewport.appendChild(pulseGroup);
+    }
+
+    // ---------------------------------------------------------------------
+    // Feature 10: 2D Map | Paper-and-Ink 3D Globe Toggle & Orthographic Renderer
+    // ---------------------------------------------------------------------
+    const globeCanvas = document.getElementById('ov-globe-canvas');
+    const mapModeToggle = document.getElementById('ov-map-mode-toggle');
+    let mapMode = '2d';
+    let globeRotLon = -25 * Math.PI / 180;
+    let globeRotLat = 20 * Math.PI / 180;
+    let globeZoom = 1;
+    let globeDragging = false;
+    let globeLastX = 0;
+    let globeLastY = 0;
+    let globePolygons = null;
+
+    function buildGlobePolygons() {
+        if (globePolygons) return globePolygons;
+        const DEG = Math.PI / 180;
+        const parsed = [];
+        WORLD_MAP_COUNTRIES.forEach(([iso, rawName, d]) => {
+            const rings = d.split('Z').filter(Boolean);
+            const polyRings = [];
+            rings.forEach(ringStr => {
+                const pts = [];
+                const re = /[ML](-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g;
+                let m;
+                while ((m = re.exec(ringStr)) !== null) {
+                    const sx = parseFloat(m[1]);
+                    const sy = parseFloat(m[2]);
+                    const latDeg = Math.max(-85, Math.min(85, ((480 - sy) / 440) * 86));
+                    const lat = latDeg * DEG;
+                    const robScale = 0.8487 + 0.1513 * Math.cos(lat);
+                    const lonDeg = Math.max(-180, Math.min(180, ((sx - 960) / (940 * robScale)) * 180));
+                    const lon = lonDeg * DEG;
+                    pts.push([lon, lat]);
+                }
+                if (pts.length >= 3) polyRings.push(pts);
+            });
+            if (polyRings.length > 0) {
+                parsed.push({
+                    iso,
+                    name: (allocs[iso] && allocs[iso].name) || rawName,
+                    fill: getCountryFill(iso),
+                    rings: polyRings
+                });
+            }
+        });
+        globePolygons = parsed;
+        return globePolygons;
+    }
+
+    function projectGlobe(lon, lat, cx, cy, R) {
+        const cosLat = Math.cos(lat);
+        const sinLat = Math.sin(lat);
+        const cosRotLat = Math.cos(globeRotLat);
+        const sinRotLat = Math.sin(globeRotLat);
+        const dLon = lon - globeRotLon;
+        const cosDLon = Math.cos(dLon);
+        const sinDLon = Math.sin(dLon);
+        const z = sinRotLat * sinLat + cosRotLat * cosLat * cosDLon;
+        const x = cx + R * cosLat * sinDLon;
+        const y = cy - R * (cosRotLat * sinLat - sinRotLat * cosLat * cosDLon);
+        return { x, y, z };
+    }
+
+    function drawGlobe() {
+        if (!globeCanvas || mapMode !== 'globe') return;
+        const rect = globeCanvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dprG = window.devicePixelRatio || 1;
+        const gw = Math.floor(rect.width * dprG);
+        const gh = Math.floor(rect.height * dprG);
+        if (globeCanvas.width !== gw || globeCanvas.height !== gh) {
+            globeCanvas.width = gw;
+            globeCanvas.height = gh;
+        }
+        const gctx = globeCanvas.getContext('2d');
+        gctx.setTransform(dprG, 0, 0, dprG, 0, 0);
+        gctx.clearRect(0, 0, rect.width, rect.height);
+
+        const cx = rect.width / 2;
+        const cy = rect.height / 2;
+        const R = Math.min(rect.width, rect.height) * 0.44 * globeZoom;
+
+        // Sphere parchment base
+        gctx.save();
+        gctx.beginPath();
+        gctx.arc(cx, cy, R, 0, Math.PI * 2);
+        const sphereGrad = gctx.createRadialGradient(cx - R * 0.25, cy - R * 0.25, R * 0.1, cx, cy, R);
+        sphereGrad.addColorStop(0, '#faf8f4');
+        sphereGrad.addColorStop(0.82, '#efece4');
+        sphereGrad.addColorStop(1, '#e4dfd3');
+        gctx.fillStyle = sphereGrad;
+        gctx.fill();
+        gctx.clip();
+
+        // Subtle graticule lines
+        gctx.strokeStyle = 'rgba(44, 58, 48, 0.08)';
+        gctx.lineWidth = 0.7;
+        for (let latDeg = -60; latDeg <= 60; latDeg += 30) {
+            const lat = latDeg * Math.PI / 180;
+            gctx.beginPath();
+            let started = false;
+            for (let lonDeg = -180; lonDeg <= 180; lonDeg += 6) {
+                const p = projectGlobe(lonDeg * Math.PI / 180, lat, cx, cy, R);
+                if (p.z >= 0) {
+                    if (!started) { gctx.moveTo(p.x, p.y); started = true; }
+                    else gctx.lineTo(p.x, p.y);
+                } else {
+                    started = false;
+                }
+            }
+            gctx.stroke();
+        }
+        for (let lonDeg = -180; lonDeg < 180; lonDeg += 30) {
+            const lon = lonDeg * Math.PI / 180;
+            gctx.beginPath();
+            let started = false;
+            for (let latDeg = -84; latDeg <= 84; latDeg += 6) {
+                const p = projectGlobe(lon, latDeg * Math.PI / 180, cx, cy, R);
+                if (p.z >= 0) {
+                    if (!started) { gctx.moveTo(p.x, p.y); started = true; }
+                    else gctx.lineTo(p.x, p.y);
+                } else {
+                    started = false;
+                }
+            }
+            gctx.stroke();
+        }
+
+        // Countries
+        const polys = buildGlobePolygons();
+        for (let i = 0; i < polys.length; i++) {
+            const c = polys[i];
+            gctx.fillStyle = c.fill;
+            gctx.strokeStyle = 'rgba(245, 243, 238, 0.8)';
+            gctx.lineWidth = 0.55;
+            for (let r = 0; r < c.rings.length; r++) {
+                const ring = c.rings[r];
+                let visibleCount = 0;
+                const proj = new Array(ring.length);
+                for (let k = 0; k < ring.length; k++) {
+                    const p = projectGlobe(ring[k][0], ring[k][1], cx, cy, R);
+                    proj[k] = p;
+                    if (p.z > -0.05) visibleCount++;
+                }
+                if (visibleCount < 2) continue;
+                gctx.beginPath();
+                let open = false;
+                for (let k = 0; k < proj.length; k++) {
+                    const p = proj[k];
+                    if (p.z >= -0.05) {
+                        if (!open) { gctx.moveTo(p.x, p.y); open = true; }
+                        else gctx.lineTo(p.x, p.y);
+                    }
+                }
+                if (open) {
+                    gctx.closePath();
+                    gctx.fill();
+                    gctx.stroke();
+                }
+            }
+        }
+
+        // Pulsing Top 5 Capital City markers on 3D Globe
+        const tPulse = (performance.now() % 3000) / 3000;
+        CAPITAL_CITIES.forEach((city, idx) => {
+            const p = projectGlobe(city.lon * Math.PI / 180, city.lat * Math.PI / 180, cx, cy, R);
+            if (p.z <= 0.05) return;
+            const phase = (tPulse + idx * 0.2) % 1;
+            const ringR = 3 + phase * 11;
+            gctx.beginPath();
+            gctx.arc(p.x, p.y, ringR, 0, Math.PI * 2);
+            gctx.strokeStyle = `rgba(154, 125, 63, ${(1 - phase) * 0.85})`;
+            gctx.lineWidth = 1.2;
+            gctx.stroke();
+
+            gctx.beginPath();
+            gctx.arc(p.x, p.y, 2.8, 0, Math.PI * 2);
+            gctx.fillStyle = '#9a7d3f';
+            gctx.fill();
+            gctx.strokeStyle = '#faf8f4';
+            gctx.lineWidth = 1;
+            gctx.stroke();
+        });
+        gctx.restore();
+
+        // Outer crisp ink rim
+        gctx.beginPath();
+        gctx.arc(cx, cy, R, 0, Math.PI * 2);
+        gctx.strokeStyle = 'rgba(44, 58, 48, 0.28)';
+        gctx.lineWidth = 1;
+        gctx.stroke();
+    }
+
+    function globeLoop() {
+        if (mapMode === 'globe' && overviewView && !overviewView.hidden) {
+            if (!globeDragging) globeRotLon += 0.0022;
+            drawGlobe();
+        }
+        requestAnimationFrame(globeLoop);
+    }
+    requestAnimationFrame(globeLoop);
+
+    if (globeCanvas) {
+        globeCanvas.addEventListener('pointerdown', (e) => {
+            globeDragging = true;
+            globeLastX = e.clientX;
+            globeLastY = e.clientY;
+        });
+        window.addEventListener('pointermove', (e) => {
+            if (!globeDragging) return;
+            const dx = e.clientX - globeLastX;
+            const dy = e.clientY - globeLastY;
+            globeLastX = e.clientX;
+            globeLastY = e.clientY;
+            globeRotLon -= dx * 0.006;
+            globeRotLat = Math.max(-1.1, Math.min(1.1, globeRotLat + dy * 0.005));
+        });
+        window.addEventListener('pointerup', () => { globeDragging = false; });
+    }
+
+    if (mapModeToggle) {
+        mapModeToggle.querySelectorAll('.ov-mini-toggle-btn[data-map-mode]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const nextMode = btn.getAttribute('data-map-mode');
+                if (nextMode !== '2d' && nextMode !== 'globe') return;
+                mapMode = nextMode;
+                mapModeToggle.querySelectorAll('.ov-mini-toggle-btn').forEach(b => {
+                    const active = b.getAttribute('data-map-mode') === mapMode;
+                    b.classList.toggle('is-active', active);
+                    b.setAttribute('aria-pressed', active ? 'true' : 'false');
+                });
+                if (worldSvg) worldSvg.hidden = (mapMode === 'globe');
+                if (globeCanvas) globeCanvas.hidden = (mapMode !== 'globe');
+                if (mapMode === 'globe') {
+                    if (zoomOutBtn) zoomOutBtn.disabled = globeZoom <= 0.85;
+                    if (zoomInBtn) zoomInBtn.disabled = globeZoom >= 2.2;
+                    if (zoomResetBtn) zoomResetBtn.classList.toggle('visible', Math.abs(globeZoom - 1) > 0.02);
+                    drawGlobe();
+                } else {
+                    applyMapTransform();
+                }
+            });
+        });
+    }
+    if (zoomInBtn) {
+        zoomInBtn.addEventListener('click', () => {
+            if (mapMode === 'globe') {
+                globeZoom = Math.min(2.2, +(globeZoom * 1.18).toFixed(2));
+                if (zoomOutBtn) zoomOutBtn.disabled = globeZoom <= 0.85;
+                if (zoomInBtn) zoomInBtn.disabled = globeZoom >= 2.2;
+                if (zoomResetBtn) zoomResetBtn.classList.toggle('visible', Math.abs(globeZoom - 1) > 0.02);
+            }
+        });
+    }
+    if (zoomOutBtn) {
+        zoomOutBtn.addEventListener('click', () => {
+            if (mapMode === 'globe') {
+                globeZoom = Math.max(0.85, +(globeZoom / 1.18).toFixed(2));
+                if (zoomOutBtn) zoomOutBtn.disabled = globeZoom <= 0.85;
+                if (zoomInBtn) zoomInBtn.disabled = globeZoom >= 2.2;
+                if (zoomResetBtn) zoomResetBtn.classList.toggle('visible', Math.abs(globeZoom - 1) > 0.02);
+            }
+        });
+    }
+    if (zoomResetBtn) {
+        zoomResetBtn.addEventListener('click', () => {
+            if (mapMode === 'globe') {
+                globeZoom = 1;
+                globeRotLon = -25 * Math.PI / 180;
+                globeRotLat = 20 * Math.PI / 180;
+                if (zoomOutBtn) zoomOutBtn.disabled = false;
+                if (zoomInBtn) zoomInBtn.disabled = false;
+                if (zoomResetBtn) zoomResetBtn.classList.remove('visible');
+            }
+        });
+    }
+
+    // ---------------------------------------------------------------------
+    // Feature 11: Asset Detail View — Table | Treemap Toggle & Squarified Layout
+    // ---------------------------------------------------------------------
+    const detailViewToggle = document.getElementById('ov-detail-view-toggle');
+    const tableWrapEl = document.getElementById('ov-table-wrap');
+    const treemapWrapEl = document.getElementById('ov-treemap-wrap');
+    const treemapCanvasEl = document.getElementById('ov-treemap-canvas');
+    const tmTooltipEl = document.getElementById('ov-tm-tooltip');
+    let detailDisplayMode = 'table';
+
+    function layoutTreemap(items, x, y, w, h, out) {
+        if (!items.length || w <= 0 || h <= 0) return;
+        if (items.length === 1) {
+            out.push({ item: items[0], x, y, w, h });
+            return;
+        }
+        const total = items.reduce((acc, it) => acc + it.value, 0);
+        if (total <= 0) return;
+        let acc = 0;
+        let splitIdx = 1;
+        for (let i = 0; i < items.length - 1; i++) {
+            acc += items[i].value;
+            if (acc >= total * 0.45) { splitIdx = i + 1; break; }
+        }
+        const leftItems = items.slice(0, splitIdx);
+        const rightItems = items.slice(splitIdx);
+        const leftRatio = leftItems.reduce((a, b) => a + b.value, 0) / total;
+        if (w >= h) {
+            const lw = w * leftRatio;
+            layoutTreemap(leftItems, x, y, lw, h, out);
+            layoutTreemap(rightItems, x + lw, y, w - lw, h, out);
+        } else {
+            const lh = h * leftRatio;
+            layoutTreemap(leftItems, x, y, w, lh, out);
+            layoutTreemap(rightItems, x, y + lh, w, h - lh, out);
+        }
+    }
+
+    function renderTreemap() {
+        if (!activeAssetId || !treemapCanvasEl) return;
+        const holdingsGroup = (cfg.assetHoldings && cfg.assetHoldings[activeAssetId]) || null;
+        if (!holdingsGroup || !Array.isArray(holdingsGroup.rows)) return;
+        const rows = [...holdingsGroup.rows].sort((a, b) => b.value - a.value);
+        const maxVal = rows[0] ? rows[0].value : 1;
+        const rects = [];
+        layoutTreemap(rows, 0, 0, 100, 100, rects);
+
+        treemapCanvasEl.innerHTML = rects.map((r, idx) => {
+            const ratio = Math.sqrt(r.item.value / maxVal);
+            let bg, fg;
+            if (ratio > 0.78) { bg = '#2c3a30'; fg = '#f5f3ee'; }
+            else if (ratio > 0.58) { bg = '#3e5343'; fg = '#f5f3ee'; }
+            else if (ratio > 0.42) { bg = '#5b7160'; fg = '#f5f3ee'; }
+            else if (ratio > 0.28) { bg = '#b9c0b6'; fg = '#211f1a'; }
+            else { bg = '#dcd8ce'; fg = '#211f1a'; }
+            const compact = (r.w * r.h) < 110;
+            return `<div class="ov-tm-tile" data-tm-idx="${idx}" style="left:${r.x.toFixed(3)}%;top:${r.y.toFixed(3)}%;width:${r.w.toFixed(3)}%;height:${r.h.toFixed(3)}%;background:${bg};color:${fg};">
+                <div class="ov-tm-name">${escapeHtml(r.item.name)}</div>
+                ${compact ? '' : `<div class="ov-tm-meta font-mono"><span class="ov-tm-val">${fmtMoney(r.item.value)}</span><span class="ov-tm-pct">${Number(r.item.weightPct).toFixed(2)}%</span></div>`}
+            </div>`;
+        }).join('');
+
+        treemapCanvasEl.querySelectorAll('.ov-tm-tile').forEach(tile => {
+            const idx = parseInt(tile.getAttribute('data-tm-idx'), 10);
+            const item = rects[idx] && rects[idx].item;
+            if (!item) return;
+            tile.addEventListener('pointerenter', (e) => {
+                if (!tmTooltipEl || !treemapWrapEl) return;
+                tmTooltipEl.innerHTML = `<div style="font-weight:600;margin-bottom:2px;">${escapeHtml(item.name)}</div>
+                    <div class="font-mono" style="color:var(--gold-light);">${fmtMoney(item.value)} &middot; ${Number(item.weightPct).toFixed(2)}%</div>
+                    <div style="opacity:0.8;font-size:10.5px;">${escapeHtml(item.sector)} &middot; ${escapeHtml(item.country)}</div>`;
+                tmTooltipEl.classList.add('visible');
+                const wr = treemapWrapEl.getBoundingClientRect();
+                tmTooltipEl.style.left = Math.min(wr.width - 210, Math.max(8, e.clientX - wr.left + 12)) + 'px';
+                tmTooltipEl.style.top = Math.max(8, e.clientY - wr.top - 56) + 'px';
+            });
+            tile.addEventListener('pointermove', (e) => {
+                if (!tmTooltipEl || !treemapWrapEl) return;
+                const wr = treemapWrapEl.getBoundingClientRect();
+                tmTooltipEl.style.left = Math.min(wr.width - 210, Math.max(8, e.clientX - wr.left + 12)) + 'px';
+                tmTooltipEl.style.top = Math.max(8, e.clientY - wr.top - 56) + 'px';
+            });
+            tile.addEventListener('pointerleave', () => {
+                if (tmTooltipEl) tmTooltipEl.classList.remove('visible');
+            });
+        });
+    }
+
+    if (detailViewToggle) {
+        detailViewToggle.querySelectorAll('.ov-mini-toggle-btn[data-detail-mode]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const nextMode = btn.getAttribute('data-detail-mode');
+                if (nextMode !== 'table' && nextMode !== 'treemap') return;
+                detailDisplayMode = nextMode;
+                detailViewToggle.querySelectorAll('.ov-mini-toggle-btn').forEach(b => {
+                    const active = b.getAttribute('data-detail-mode') === detailDisplayMode;
+                    b.classList.toggle('is-active', active);
+                    b.setAttribute('aria-pressed', active ? 'true' : 'false');
+                });
+                if (tableWrapEl) tableWrapEl.hidden = (detailDisplayMode === 'treemap');
+                if (treemapWrapEl) treemapWrapEl.hidden = (detailDisplayMode !== 'treemap');
+                if (detailDisplayMode === 'treemap') renderTreemap();
+            });
+        });
+    }
+
+    // Hook into openAssetDetail so treemap also updates if user opens another asset class
+    const origOpenAssetDetail = openAssetDetail;
+    cardsGrid && cardsGrid.querySelectorAll('.ov-asset-card[data-asset-id]').forEach(card => {
+        card.addEventListener('click', () => {
+            if (detailDisplayMode === 'treemap') renderTreemap();
+        });
+    });
+
+    // ---------------------------------------------------------------------
+    // Feature 1: Compounding Projection Horizon Toggle
+    // ---------------------------------------------------------------------
+    const projToggle = document.getElementById('ov-proj-toggle');
+    if (projToggle) {
+        projToggle.querySelectorAll('.ov-proj-btn[data-proj-years]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                projectionYears = parseInt(btn.getAttribute('data-proj-years'), 10) || 0;
+                projToggle.querySelectorAll('.ov-proj-btn').forEach(b => {
+                    const active = (parseInt(b.getAttribute('data-proj-years'), 10) || 0) === projectionYears;
+                    b.classList.toggle('is-active', active);
+                    b.setAttribute('aria-pressed', active ? 'true' : 'false');
+                });
+                if (typeof draw === 'function') draw();
+                if (typeof window.__syncLivePortfolioValues === 'function') {
+                    window.__syncLivePortfolioValues(getTargetPriceAt(Date.now()));
+                }
+            });
+        });
+    }
+
+    // ---------------------------------------------------------------------
+    // Feature 2: Partner Letter Slide-Over Drawer
+    // ---------------------------------------------------------------------
+    const letterBtn = document.getElementById('ov-letter-btn');
+    const letterDrawer = document.getElementById('ov-letter-drawer');
+    const letterBackdrop = document.getElementById('ov-letter-backdrop');
+    const letterClose = document.getElementById('ov-letter-close');
+
+    function openLetterDrawer() {
+        if (!letterDrawer || !letterBackdrop) return;
+        letterDrawer.classList.add('open');
+        letterBackdrop.classList.add('open');
+        letterDrawer.setAttribute('aria-hidden', 'false');
+    }
+    function closeLetterDrawer() {
+        if (!letterDrawer || !letterBackdrop) return;
+        letterDrawer.classList.remove('open');
+        letterBackdrop.classList.remove('open');
+        letterDrawer.setAttribute('aria-hidden', 'true');
+    }
+    if (letterBtn) letterBtn.addEventListener('click', openLetterDrawer);
+    if (letterClose) letterClose.addEventListener('click', closeLetterDrawer);
+    if (letterBackdrop) letterBackdrop.addEventListener('click', closeLetterDrawer);
+
+    // Brand click returns to overview
+    const brandHome = document.getElementById('ov-brand-home');
+    if (brandHome) {
+        brandHome.addEventListener('click', () => {
+            closeLetterDrawer();
+            closeChartView();
+            closeAssetDetail();
+        });
+    }
+
+    // ---------------------------------------------------------------------
+    // Feature 7: Scale Context Easter Egg inside Info Popover
+    // ---------------------------------------------------------------------
+    const scaleToggle = document.getElementById('ov-scale-toggle');
+    const scaleBox = document.getElementById('ov-scale-box');
+    const scaleArrow = document.getElementById('ov-scale-arrow');
+    const scaleGoldEl = document.getElementById('ov-scale-gold');
+    const scaleJetsEl = document.getElementById('ov-scale-jets');
+    const scaleDailyEl = document.getElementById('ov-scale-daily');
+    const scaleHourlyEl = document.getElementById('ov-scale-hourly');
+    if (scaleToggle && scaleBox) {
+        scaleToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isHidden = scaleBox.hidden;
+            scaleBox.hidden = !isHidden;
+            scaleToggle.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+            if (scaleArrow) scaleArrow.innerHTML = isHidden ? '&#9652;' : '&#9662;';
+        });
+    }
+
+    // ---------------------------------------------------------------------
+    // Feature 9: Subtle Mechanical Watch Ambient Tick (Muted by default)
+    // ---------------------------------------------------------------------
+    const soundBtn = document.getElementById('ov-sound-btn');
+    const soundIconOff = document.getElementById('ov-sound-icon-off');
+    const soundIconOn = document.getElementById('ov-sound-icon-on');
+    const soundLabel = document.getElementById('ov-sound-label');
+    let soundEnabled = false;
+    let audioCtx = null;
+    let lastTickDollar = null;
+
+    function playMechanicalTick() {
+        if (!soundEnabled) return;
+        try {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return;
+                audioCtx = new AC();
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const t = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(1180, t);
+            osc.frequency.exponentialRampToValueAtTime(240, t + 0.022);
+            gain.gain.setValueAtTime(0.0001, t);
+            gain.gain.linearRampToValueAtTime(0.032, t + 0.002);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.032);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(t);
+            osc.stop(t + 0.036);
+        } catch (err) { /* ignore audio policy errors */ }
+    }
+
+    if (soundBtn) {
+        soundBtn.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            soundBtn.classList.toggle('is-active', soundEnabled);
+            soundBtn.setAttribute('aria-pressed', soundEnabled ? 'true' : 'false');
+            if (soundIconOff) soundIconOff.style.display = soundEnabled ? 'none' : '';
+            if (soundIconOn) soundIconOn.style.display = soundEnabled ? '' : 'none';
+            if (soundLabel) soundLabel.textContent = soundEnabled ? 'Tick On' : 'Tick Off';
+            if (soundEnabled) playMechanicalTick();
+        });
+    }
+
+    // ---------------------------------------------------------------------
+    // Unified Live Sync Hook: Cards + Top 5 + Feature 8 (Milestone) + Feature 3 (KPI Strip) + Feature 7 (Scale) + Feature 9 (Tick)
+    // ---------------------------------------------------------------------
+    const kpiIncPct = document.getElementById('ov-kpi-inception-pct');
+    const kpiIncAbs = document.getElementById('ov-kpi-inception-abs');
+    const kpiCagrEl = document.getElementById('ov-kpi-cagr');
+    const kpiProjEl = document.getElementById('ov-kpi-proj-target');
+    const kpiTodayEl = document.getElementById('ov-kpi-today');
+    const kpiPaceEl = document.getElementById('ov-kpi-daily-pace');
+    const kpiMddEl = document.getElementById('ov-kpi-mdd');
+
+    function computeCurrentRate() {
+        const now = Date.now();
+        for (let i = 0; i < FULL_DATA.length - 1; i++) {
+            if (now >= FULL_DATA[i].timestamp && now < FULL_DATA[i + 1].timestamp) {
+                return (FULL_DATA[i + 1].value - FULL_DATA[i].value) / ((FULL_DATA[i + 1].timestamp - FULL_DATA[i].timestamp) / 1000);
+            }
+        }
+        return 0;
+    }
+
+    const baseSyncFn = window.__syncLivePortfolioValues;
+    window.__syncLivePortfolioValues = function(liveTotal, ratePerSec) {
+        if (typeof baseSyncFn === 'function') baseSyncFn(liveTotal);
+        const rate = (typeof ratePerSec === 'number' && isFinite(ratePerSec)) ? ratePerSec : computeCurrentRate();
+
+        // Feature 9: Mechanical tick on each whole dollar crossed
+        const wholeDollar = Math.floor(liveTotal);
+        if (lastTickDollar !== null && wholeDollar > lastTickDollar) {
+            playMechanicalTick();
+        }
+        lastTickDollar = wholeDollar;
+
+        // Feature 7: Scale Context live update
+        if (scaleGoldEl) scaleGoldEl.textContent = (liveTotal / 85200).toLocaleString('en-US', { maximumFractionDigits: 1 }) + ' kg';
+        if (scaleJetsEl) scaleJetsEl.textContent = (liveTotal / 78000000).toFixed(2) + ' aircraft';
+        if (scaleDailyEl) scaleDailyEl.textContent = '+' + fmtMoney(Math.max(0, rate * 86400));
+        if (scaleHourlyEl) scaleHourlyEl.textContent = '+' + fmtMoney(Math.max(0, rate * 3600));
+
+        // Feature 3: Institutional KPI Strip on NAV Chart View
+        if (FULL_DATA && FULL_DATA.length > 0) {
+            const startVal = FULL_DATA[0].value;
+            const gainAbs = liveTotal - startVal;
+            const gainPct = startVal > 0 ? (gainAbs / startVal) * 100 : 0;
+            if (kpiIncPct) kpiIncPct.textContent = `${gainPct >= 0 ? '+' : ''}${gainPct.toFixed(2)}%`;
+            if (kpiIncAbs) kpiIncAbs.textContent = `${gainAbs >= 0 ? '+' : '-'}${fmtMoney(Math.abs(gainAbs))}`;
+
+            const cagrVal = getAnnualizedCagr();
+            if (kpiCagrEl) kpiCagrEl.textContent = `${cagrVal >= 0 ? '+' : ''}${(cagrVal * 100).toFixed(2)}%`;
+            if (kpiProjEl) {
+                if (projectionYears > 0) {
+                    const projV = liveTotal * Math.pow(1 + cagrVal, projectionYears);
+                    kpiProjEl.textContent = `+${projectionYears}Y Est: $${(projV / 1e6).toFixed(2)}M`;
+                } else {
+                    kpiProjEl.textContent = 'Live Horizon';
+                }
+            }
+
+            const nowD = new Date();
+            const utcStartMs = Date.UTC(nowD.getUTCFullYear(), nowD.getUTCMonth(), nowD.getUTCDate());
+            const todayBase = getTargetPriceAt(utcStartMs);
+            const todayGain = Math.max(0, liveTotal - todayBase);
+            if (kpiTodayEl) kpiTodayEl.textContent = '+' + fmtMoney(todayGain);
+            if (kpiPaceEl) kpiPaceEl.textContent = '+' + fmtMoney(Math.max(0, rate * 86400)) + '/d';
+
+            if (kpiMddEl && Array.isArray(chartCandles) && chartCandles.length > 1) {
+                let peak = chartCandles[0].high;
+                let maxDd = 0;
+                for (let i = 0; i < chartCandles.length; i++) {
+                    if (chartCandles[i].high > peak) peak = chartCandles[i].high;
+                    const dd = (peak - chartCandles[i].low) / peak;
+                    if (dd > maxDd) maxDd = dd;
+                }
+                kpiMddEl.textContent = `-${(maxDd * 100).toFixed(2)}%`;
+            }
+        }
+    };
+
+    // Initial sync immediately
+    window.__syncLivePortfolioValues(liveInitialTotal, computeCurrentRate());
+
     if (detailBackBtn) {
         detailBackBtn.addEventListener('click', closeAssetDetail);
     }
-    if (moreBtn) {
-        moreBtn.addEventListener('click', () => {
-            showAllRows = true;
-            renderDetailTable();
-        });
-    }
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && detailView && !detailView.hidden) {
-            closeAssetDetail();
+        if (e.key === 'Escape') {
+            if (letterDrawer && letterDrawer.classList.contains('open')) closeLetterDrawer();
+            else if (chartView && !chartView.hidden) closeChartView();
+            else if (detailView && !detailView.hidden) closeAssetDetail();
         }
     });
 })();
