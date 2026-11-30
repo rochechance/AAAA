@@ -996,7 +996,7 @@ const DEFAULT_PORTFOLIO_META = {
     currency: CURRENCY_CODE,
     portfolioShareText: "100% of all investments",
     infoTitle: "Valuation & Methodology",
-    infoDescription: "Total assets reflect mark-to-market holdings in CNY aggregated automatically from portfolio-data.js. Live ticking interpolates smoothly toward your next monthly target, while returns use deposit-adjusted TWR.",
+    infoDescription: "Total assets reflect mark-to-market holdings in CNY aggregated automatically from ledger.js and portfolio-data.js, while the performance curve tracks deposit-adjusted Unit NAV (TWR).",
     assetClassDefs: [
         { id: "equities", label: "EQUITIES", unitSingular: "company", unitPlural: "companies" },
         { id: "fixed_income", label: "FIXED INCOME", unitSingular: "bond", unitPlural: "bonds" },
@@ -1019,7 +1019,7 @@ const DEFAULT_PARTNER_MEMORANDUM = {
             { heading: "II. Buy-and-Hold Compounding", body: "Positions are underwritten for multi-year ownership, minimizing turnover, friction, and emotional trading." },
             { heading: "III. Cash-Flow & Return Separation", body: "New monthly principal is separated from market appreciation so true compounding skill remains transparent." }
         ],
-        closing: "Holdings, geographic exposure, and deposit-adjusted returns are aggregated automatically from a single minimal ledger.",
+        closing: "Holdings, cost traceability, and deposit-adjusted Unit NAV are aggregated automatically from a single minimal ledger.",
         signoffName: "Managing Partners",
         signoffRole: "Roche Capital Group · Investment Committee"
     },
@@ -1033,12 +1033,12 @@ const DEFAULT_PARTNER_MEMORANDUM = {
             { key: "Return Basis", value: "TWR (Dietz)", note: "Deposits excluded from returns" },
             { key: "Reporting Currency", value: CURRENCY_CODE, note: "Unified base currency" },
             { key: "Update Cadence", value: "Monthly", note: "Actual + next-month target" },
-            { key: "Asset Classes", value: "4 Buckets", note: "Equities, Bonds, RE, Infra" }
+            { key: "Asset Focus", value: "Global Equities", note: "Concentrated productive businesses" }
         ],
         pillars: [
             { heading: "Zero Margin Debt", body: "All positions are funded strictly from earned cash flow and reinvested dividends with zero margin borrowing." },
             { heading: "Principal vs. Gain Clarity", body: "Monthly deposits are logged explicitly so cumulative principal and net market gains are never conflated." },
-            { heading: "Single Source of Truth", body: "Asset-class cards, country exposure maps, and position weights are derived automatically from HOLDINGS_LIST." }
+            { heading: "Single Source of Truth", body: "Unit NAV performance, cost basis, and position traceability are derived automatically from ledger.js and portfolio-data.js." }
         ]
     }
 };
@@ -1759,7 +1759,7 @@ function draw() {
         ctx.setLineDash([]);
         
         // Suppress tick text when covered by the live price badge to prevent overlap
-        if (Math.abs(y - yLive) >= badgeH * 0.85) {
+        if (Math.abs(y - yLive) >= badgeH * 1.55) {
             ctx.fillStyle = gridTextColor;
             ctx.fillText(formatAxisValue(val, yScale.step, false), axisCenterX, y);
         }
@@ -1823,6 +1823,19 @@ function draw() {
     ctx.moveTo(margin.left, Math.floor(baseY) + 0.5);
     ctx.lineTo(width - margin.right, Math.floor(baseY) + 0.5);
     ctx.stroke();
+
+    if (yMin < 0.9999 && yMax > 1.0001) {
+        const yPar = Math.floor(margin.top + chartH - (1.0 - yMin) / (yMax - yMin) * chartH) + 0.5;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(154, 125, 63, 0.28)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(margin.left, yPar);
+        ctx.lineTo(width - margin.right, yPar);
+        ctx.stroke();
+        ctx.restore();
+    }
 
     let lastCurvePt = null;
     if (chartMode === 'curve') {
@@ -2017,7 +2030,7 @@ function buildAutoCandles(nowTs) {
     const effectiveLogMove = Math.max(totalLogMove, 0.003);
 
     // Macro swing excursion (~28% of net move) allows real pullbacks & brief EMA20 breaks while keeping bottom-left to top-right trajectory
-    const bridgeAmp = effectiveLogMove * 0.28;
+    const bridgeAmp = effectiveLogMove * 0.18;
     const barSigma = Math.max(0.00006, (effectiveLogMove * 0.42) / Math.sqrt(count));
     activeBarSigma = barSigma;
 
@@ -2045,10 +2058,10 @@ function buildAutoCandles(nowTs) {
         const macroOffset = (i === 0 || i === count) ? 0 : sampleSeries(bridge, u) * bridgeAmp;
         const microOffset = (i === 0 || i === count) ? 0 : (microWalk[i] - u * microEnd) * microScale;
         const rawV = Math.max(0.00000001, baseVal * Math.exp(macroOffset + microOffset));
-        vertices[i] = i === 0 ? startVal : Math.max(startVal, rawV);
+        vertices[i] = i === 0 ? startVal : Math.max(0.0001, rawV);
     }
 
-    currentPrice = Math.max(startVal, endVal);
+    currentPrice = Math.max(0.0001, endVal);
     vertices[count] = currentPrice;
 
     chartCandles = [];
@@ -2072,9 +2085,9 @@ function buildAutoCandles(nowTs) {
 
         highVal *= Math.exp(upperWick);
         if (i === 0) {
-            lowVal = startVal;
+            lowVal = Math.min(startVal, closeVal);
         } else {
-            lowVal = Math.max(startVal, lowVal * Math.exp(-lowerWick));
+            lowVal = Math.max(0.0001, lowVal * Math.exp(-lowerWick));
         }
         if (lowVal < 0.00000001) lowVal = 0.00000001;
 
@@ -2453,12 +2466,25 @@ if (footerYearEl) footerYearEl.textContent = String(new Date().getFullYear());
             if (kpiCagrEl) kpiCagrEl.textContent = `${cagrVal >= 0 ? '+' : ''}${(cagrVal * 100).toFixed(2)}%`;
             if (kpiProjEl) kpiProjEl.textContent = `Since ${FULL_DATA[0].year}`;
 
-            if (kpiMddEl && Array.isArray(chartCandles) && chartCandles.length > 1) {
-                let peak = chartCandles[0].high;
+            if (kpiMddEl && FULL_DATA && FULL_DATA.length > 0) {
+                const { start, end } = getAutoSpanBounds(nowTs);
+                const totalSpan = Math.max(60000, end - start);
+                const startVal = Math.max(0.0001, getUnitNavAt(start));
+                const endVal = Math.max(0.0001, getUnitNavAt(end));
+                const effectiveLogMove = Math.max(Math.abs(Math.log(endVal / startVal)), 0.003);
+                const bridgeAmp = effectiveLogMove * 0.18;
+                const seedKey = `${Math.floor(start / 86400000)}_${FULL_DATA.length}_nav_v3`;
+                const { bridge } = getNormalizedBridge(seedKey);
+                let peak = startVal;
                 let maxDd = 0;
-                for (let i = 0; i < chartCandles.length; i++) {
-                    if (chartCandles[i].high > peak) peak = chartCandles[i].high;
-                    const dd = (peak - chartCandles[i].low) / peak;
+                for (let i = 0; i <= BRIDGE_STEPS; i++) {
+                    const u = i / BRIDGE_STEPS;
+                    const t = start + u * totalSpan;
+                    const baseVal = Math.max(0.0001, getUnitNavAt(t));
+                    const macroOffset = (i === 0 || i === BRIDGE_STEPS) ? 0 : sampleSeries(bridge, u) * bridgeAmp;
+                    const navVal = Math.max(0.0001, baseVal * Math.exp(macroOffset));
+                    if (navVal > peak) peak = navVal;
+                    const dd = (peak - navVal) / peak;
                     if (dd > maxDd) maxDd = dd;
                 }
                 kpiMddEl.textContent = `-${(maxDd * 100).toFixed(2)}%`;
