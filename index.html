@@ -366,12 +366,23 @@ ASML, 1920000
         }
 
         /* ===== Equities Drill-Down Table ===== */
-        .ov-table-wrap { border-top: 1px solid var(--deep); }
+        .ov-table-wrap {
+            width: 100%;
+            max-width: 1080px;
+            margin: 0 auto;
+            border-top: 1px solid var(--deep);
+        }
         .ov-holdings-table {
             width: 100%;
+            table-layout: fixed;
             border-collapse: collapse;
             text-align: left;
         }
+        .ov-holdings-table .col-holding { width: 32%; }
+        .ov-holdings-table .col-value   { width: 18%; }
+        .ov-holdings-table .col-cost    { width: 18%; }
+        .ov-holdings-table .col-return  { width: 17%; }
+        .ov-holdings-table .col-weight  { width: 15%; }
         .ov-holdings-table th {
             padding: 14px;
             border-bottom: 1px solid rgba(44, 58, 48, 0.22);
@@ -427,6 +438,29 @@ ASML, 1920000
         .ov-holdings-table td { padding: 17px 14px; font-size: 13.5px; vertical-align: middle; }
         .ov-td-weight { color: var(--gold-text); font-weight: 500; }
         .ov-trace-hint { font-size: 11px; color: var(--ink-muted); margin-left: 6px; opacity: 0.7; }
+        .ov-holdings-table tfoot td {
+            padding: 19px 14px;
+            border-top: 1px solid var(--deep);
+            border-bottom: 1px solid rgba(44, 58, 48, 0.14);
+            vertical-align: middle;
+        }
+        .ov-holdings-table tfoot .ov-total-label {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--deep);
+        }
+        .ov-holdings-table tfoot .ov-total-num {
+            font-family: 'Newsreader', Georgia, serif;
+            font-size: 16.5px;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            font-variant-numeric: lining-nums tabular-nums;
+            font-feature-settings: 'lnum' 1, 'tnum' 1;
+            color: var(--ink);
+        }
+        .ov-holdings-table tfoot .ov-td-weight.ov-total-num { color: var(--gold-text); }
 
         /* ===== Slide-Over Drawers (Partner Letter & Position Traceability) ===== */
         .ov-drawer-backdrop {
@@ -447,14 +481,22 @@ ASML, 1920000
             width: min(540px, 100vw);
             background: #faf8f4;
             border-left: 1px solid rgba(44, 58, 48, 0.2);
-            box-shadow: -20px 0 48px rgba(33, 31, 26, 0.12);
+            box-shadow: none;
             z-index: 100;
             transform: translateX(100%);
-            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            visibility: hidden;
+            pointer-events: none;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, visibility 0s linear 0.3s;
             display: flex;
             flex-direction: column;
         }
-        .ov-letter-drawer.open { transform: translateX(0); }
+        .ov-letter-drawer.open {
+            transform: translateX(0);
+            box-shadow: -20px 0 48px rgba(33, 31, 26, 0.12);
+            visibility: visible;
+            pointer-events: auto;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, visibility 0s linear 0s;
+        }
         .ov-letter-head {
             display: flex;
             align-items: center;
@@ -613,12 +655,24 @@ ASML, 1920000
             .ov-kpi-v { font-size: 16px; }
             .ov-letter-head { padding: 14px 20px; }
             .ov-letter-body { padding: 24px 20px 36px; }
+            .ov-holdings-table { table-layout: auto; }
+            .ov-holdings-table colgroup,
             .ov-holdings-table thead { display: none; }
-            .ov-holdings-table tbody tr {
+            .ov-holdings-table tbody tr,
+            .ov-holdings-table tfoot tr {
                 display: grid;
                 grid-template-columns: minmax(0, 1fr) auto;
                 gap: 4px 12px;
                 padding: 12px 0;
+            }
+            .ov-holdings-table tfoot tr {
+                border-top: 1px solid var(--deep);
+                border-bottom: 1px solid rgba(44, 58, 48, 0.14);
+                padding: 14px 0;
+            }
+            .ov-holdings-table tfoot td {
+                border: none;
+                padding: 0;
             }
             .ov-holdings-table td { padding: 0; font-size: 13px; }
             .ov-holdings-table td:first-child { font-weight: 600; }
@@ -675,8 +729,16 @@ ASML, 1920000
             <div id="ov-detail-view" hidden>
                 <div class="ov-table-wrap">
                     <table class="ov-holdings-table">
+                        <colgroup>
+                            <col class="col-holding">
+                            <col class="col-value">
+                            <col class="col-cost">
+                            <col class="col-return">
+                            <col class="col-weight">
+                        </colgroup>
                         <thead id="ov-holdings-thead"></thead>
                         <tbody id="ov-holdings-tbody"></tbody>
+                        <tfoot id="ov-holdings-tfoot"></tfoot>
                     </table>
                 </div>
             </div>
@@ -1170,10 +1232,11 @@ ASML, 1920000
     }
 
     function renderHoldingsTable() {
-        const thead = $('ov-holdings-thead'), tbody = $('ov-holdings-tbody');
+        const thead = $('ov-holdings-thead'), tbody = $('ov-holdings-tbody'), tfoot = $('ov-holdings-tfoot');
         if (!HOLDINGS.length) {
             thead.innerHTML = '';
             tbody.innerHTML = '<tr><td colspan="5" style="padding:28px 0;text-align:center;color:var(--ink-muted);">No holdings recorded yet.</td></tr>';
+            tfoot.innerHTML = '';
             return;
         }
         thead.innerHTML = `<tr>${COLS.map(c => {
@@ -1198,6 +1261,21 @@ ASML, 1920000
                 <td class="ov-td-weight is-num font-mono">${r.weightPct.toFixed(2)}%</td>
             </tr>`;
         }).join('');
+
+        const totalValue = HOLDINGS.reduce((s, r) => s + r.value, 0);
+        const totalCost = HOLDINGS.reduce((s, r) => s + r.costBasis, 0);
+        const totalReturnPct = totalCost > 0 ? ((totalValue - totalCost) / totalCost) * 100 : null;
+        const totalWeightPct = HOLDINGS.reduce((s, r) => s + r.weightPct, 0);
+        const totalRetHtml = totalReturnPct !== null
+            ? `<span class="${totalReturnPct >= 0 ? 'ov-ret-pos' : 'ov-ret-neg'}">${fmtSignedPct(totalReturnPct)}</span>`
+            : '&mdash;';
+        tfoot.innerHTML = `<tr>
+            <td class="ov-total-label">Total</td>
+            <td class="is-num ov-total-num">${fmtMoney(totalValue)}</td>
+            <td class="is-num ov-total-num">${totalCost > 0 ? fmtMoney(totalCost) : '&mdash;'}</td>
+            <td class="is-num ov-total-num">${totalRetHtml}</td>
+            <td class="ov-td-weight is-num ov-total-num">${totalWeightPct.toFixed(2)}%</td>
+        </tr>`;
     }
 
     $('ov-holdings-thead').addEventListener('click', (e) => {
