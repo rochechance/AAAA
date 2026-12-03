@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Long-Term Capital</title>
+  <style>
+    :root {
+      --digit-height: clamp(2.1rem, 7.6vw, 5.2rem);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: #ffffff;
+      color: #000000;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 28px;
+      flex-shrink: 0;
+    }
+
+    .company-name {
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 500;
+      color: #000000;
+      cursor: pointer;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-btn,
+    .sub-tab {
+      background: none;
+      border: none;
+      border-bottom: 1.5px solid transparent;
+      padding: 4px 0;
+      font-family: inherit;
+      font-size: 15px;
+      color: #888888;
+      cursor: pointer;
+    }
+
+    .nav-btn.active,
+    .sub-tab.active {
+      color: #000000;
+      font-weight: 600;
+      border-bottom-color: #000000;
+    }
+
+    .page {
+      display: none;
+      flex: 1;
+      width: 100%;
+    }
+
+    .page.active {
+      display: flex;
+    }
+
+    /* Live Value */
+    #page-counter {
+      align-items: center;
+      justify-content: center;
+      padding: 16px 16px 64px;
+    }
+
+    .counter {
+      display: inline-flex;
+      align-items: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: clamp(1.5rem, 6.2vw, 4.4rem);
+      font-weight: 600;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .digit-slot {
+      display: inline-block;
+      height: var(--digit-height);
+      width: 0.62em;
+      overflow: hidden;
+    }
+
+    .digit-reel {
+      display: flex;
+      flex-direction: column;
+      transform: translateY(0);
+    }
+
+    .digit-reel.animate {
+      transition: transform 0.22s ease-out;
+    }
+
+    .digit-cell {
+      height: var(--digit-height);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .comma {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: var(--digit-height);
+      width: 0.32em;
+    }
+
+    /* Holdings & Financials */
+    #page-holdings,
+    #page-financials {
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 28px 56px;
+    }
+
+    .section-wrap {
+      width: 100%;
+      max-width: 1040px;
+    }
+
+    .section-wrap.narrow {
+      max-width: 680px;
+    }
+
+    .sub-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .sub-tabs {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .sub-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      color: #888888;
+    }
+
+    .year-select {
+      border: none;
+      background: transparent;
+      color: #000000;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 2px 0;
+      cursor: pointer;
+    }
+
+    .table-box {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      color: #000000;
+    }
+
+    th, td {
+      padding: 11px 10px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    thead th {
+      font-weight: 600;
+      border-bottom: 1px solid #000000;
+      padding-bottom: 12px;
+      user-select: none;
+    }
+
+    #holdingsTable thead th {
+      cursor: pointer;
+    }
+
+    tbody tr:first-child td {
+      padding-top: 16px;
+    }
+
+    .num-col {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    tr.sec-row td {
+      padding-top: 24px;
+      padding-bottom: 6px;
+      font-weight: 600;
+      color: #666666;
+      font-size: 13px;
+    }
+
+    tr.sub-row td {
+      font-weight: 600;
+      padding-top: 12px;
+    }
+
+    tr.total-row td {
+      font-weight: 700;
+      border-top: 1px solid #000000;
+      padding-top: 13px;
+    }
+
+    td.indent {
+      padding-left: 20px;
+    }
+
+    @media (max-width: 640px) {
+      .topbar {
+        padding: 16px 18px;
+      }
+      .nav {
+        gap: 16px;
+      }
+      #page-holdings,
+      #page-financials {
+        padding: 10px 16px 32px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <button type="button" id="brandBtn" class="company-name">Long-Term Capital</button>
+    <nav class="nav" aria-label="Main navigation">
+      <button type="button" class="nav-btn" data-page="page-holdings">Holdings</button>
+      <button type="button" class="nav-btn" data-page="page-financials">Financials</button>
+    </nav>
+  </header>
+
+  <section id="page-counter" class="page active" aria-label="Live Value">
+    <div id="counter" class="counter" aria-label="Live rolling portfolio value"></div>
+  </section>
+
+  <section id="page-holdings" class="page" aria-label="Holdings">
+    <div class="section-wrap">
+      <div class="sub-bar">
+        <div class="sub-tabs" role="tablist" aria-label="Asset class">
+          <button type="button" class="sub-tab holdings-tab active" data-asset="stocks" role="tab" aria-selected="true">Equities</button>
+          <button type="button" class="sub-tab holdings-tab" data-asset="bonds" role="tab" aria-selected="false">Bonds</button>
+          <button type="button" class="sub-tab holdings-tab" data-asset="funds" role="tab" aria-selected="false">Funds</button>
+          <button type="button" class="sub-tab holdings-tab" data-asset="cash" role="tab" aria-selected="false">Cash</button>
+        </div>
+      </div>
+      <div class="table-box">
+        <table id="holdingsTable">
+          <thead id="holdingsHead"></thead>
+          <tbody id="holdingsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="page-financials" class="page" aria-label="Financials">
+    <div class="section-wrap narrow">
+      <div class="sub-bar">
+        <div class="sub-tabs" role="tablist" aria-label="Statement type">
+          <button type="button" class="sub-tab fin-tab active" data-fin="income" role="tab" aria-selected="true">Income Statement</button>
+          <button type="button" class="sub-tab fin-tab" data-fin="balance" role="tab" aria-selected="false">Balance Sheet</button>
+          <button type="button" class="sub-tab fin-tab" data-fin="cashflow" role="tab" aria-selected="false">Cash Flow</button>
+        </div>
+        <div class="sub-right">
+          <select id="finYearSelect" class="year-select" aria-label="Select year">
+            <option value="2026">2026</option>
+            <option value="2025">2025</option>
+            <option value="2024">2024</option>
+            <option value="2023">2023</option>
+            <option value="2022">2022</option>
+          </select>
+          <span>Billions</span>
+        </div>
+      </div>
+      <div class="table-box">
+        <table id="finTable">
+          <thead>
+            <tr>
+              <th>Line Item</th>
+              <th class="num-col" id="finYearCol">2026</th>
+            </tr>
+          </thead>
+          <tbody id="finBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      /* Page switching: click brand to return home, click nav for Holdings / Financials */
+      const brandBtn = document.getElementById('brandBtn');
+      const navBtns = Array.from(document.querySelectorAll('.nav-btn'));
+      const pages = Array.from(document.querySelectorAll('.page'));
+
+      function showPage(targetId) {
+        pages.forEach(function (p) { p.classList.toggle('active', p.id === targetId); });
+        navBtns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-page') === targetId); });
+      }
+
+      brandBtn.addEventListener('click', function () {
+        showPage('page-counter');
+      });
+
+      navBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          showPage(btn.getAttribute('data-page'));
+        });
+      });
+
+      /* 1. Holdings data (also serves as the base value for Live Value) */
+      const ASSET_TABLES = {
+        stocks: {
+          columns: [
+            { key: 'name',   label: 'Company',      type: 'text' },
+            { key: 'value',  label: 'Market Value', type: 'int' },
+            { key: 'weight', label: 'Weight',       type: 'pct' },
+            { key: 'cost',   label: 'Cost Basis',   type: 'int' },
+            { key: 'shares', label: 'Shares',       type: 'int' }
+          ],
+          rows: [
+            { name: 'NVIDIA Corp',                               value: 612010222138, cost: 245800000000, shares: 428500000 },
+            { name: 'Apple Inc',                                 value: 521678870223, cost: 298400000000, shares: 218600000 },
+            { name: 'Alphabet Inc',                              value: 499386877736, cost: 276200000000, shares: 264100000 },
+            { name: 'Microsoft Corp',                            value: 347463640979, cost: 189500000000, shares: 78400000 },
+            { name: 'Taiwan Semiconductor Manufacturing Co Ltd', value: 331750768360, cost: 168900000000, shares: 162300000 },
+            { name: 'Amazon.com Inc',                            value: 315343027426, cost: 194600000000, shares: 142800000 },
+            { name: 'Broadcom Inc',                              value: 231581022037, cost: 112400000000, shares: 104500000 },
+            { name: 'Samsung Electronics Co Ltd',                value: 222762750191, cost: 186200000000, shares: 395200000 },
+            { name: 'ASML Holding NV',                           value: 175014309440, cost: 108700000000, shares: 22100000 }
+          ]
+        },
+        bonds: {
+          columns: [
+            { key: 'name',     label: 'Bond',         type: 'text' },
+            { key: 'value',    label: 'Market Value', type: 'int' },
+            { key: 'weight',   label: 'Weight',       type: 'pct' },
+            { key: 'coupon',   label: 'Coupon',       type: 'pct' },
+            { key: 'maturity', label: 'Maturity',     type: 'text' }
+          ],
+          rows: [
+            { name: 'US Treasury 10Y (2034)',          value: 580000000000, coupon: 4.25, maturity: '2034-11-15' },
+            { name: 'US Treasury 5Y (2030)',           value: 410000000000, coupon: 4.00, maturity: '2030-06-30' },
+            { name: 'German Federal Bund (2033)',      value: 265000000000, coupon: 2.60, maturity: '2033-08-15' },
+            { name: 'Japan Government Bond 10Y (2035)',value: 185000000000, coupon: 1.10, maturity: '2035-03-20' },
+            { name: 'Microsoft Corp. 2032 Notes',      value: 142000000000, coupon: 3.50, maturity: '2032-02-12' }
+          ]
+        },
+        funds: {
+          columns: [
+            { key: 'name',   label: 'Fund',         type: 'text' },
+            { key: 'value',  label: 'Market Value', type: 'int' },
+            { key: 'weight', label: 'Weight',       type: 'pct' },
+            { key: 'cost',   label: 'Cost Basis',   type: 'int' },
+            { key: 'units',  label: 'Units',        type: 'int' }
+          ],
+          rows: [
+            { name: 'Global Broad Equity Index Fund',      value: 320000000000, cost: 218000000000, units: 1950000000 },
+            { name: 'European Infrastructure Private Fund',value: 215000000000, cost: 164000000000, units: 1420000000 },
+            { name: 'North America Core Real Estate Fund', value: 178000000000, cost: 149000000000, units: 1180000000 },
+            { name: 'Global Private Credit Select Fund',   value: 112000000000, cost: 96000000000,  units: 860000000 }
+          ]
+        },
+        cash: {
+          columns: [
+            { key: 'name',      label: 'Item',      type: 'text' },
+            { key: 'value',     label: 'Amount',    type: 'int' },
+            { key: 'weight',    label: 'Weight',    type: 'pct' },
+            { key: 'method',    label: 'Vehicle',   type: 'text' },
+            { key: 'liquidity', label: 'Liquidity', type: 'text' }
+          ],
+          rows: [
+            { name: '3-Month US Treasury Bills', value: 320000000000, method: 'Sovereign T-Bills', liquidity: 'T+1' },
+            { name: 'USD Money Market Fund',     value: 116500000000, method: 'Money Market',      liquidity: 'T+0' },
+            { name: 'USD Demand Deposit',        value: 32000000000,  method: 'Custody Cash',      liquidity: 'Instant' },
+            { name: 'CNY Demand Deposit',        value: 18000000000,  method: 'Custody Cash',      liquidity: 'Instant' }
+          ]
+        }
+      };
+
+      const grandTotalAssets = Object.keys(ASSET_TABLES).reduce(function (acc, k) {
+        return acc + ASSET_TABLES[k].rows.reduce(function (s, r) { return s + r.value; }, 0);
+      }, 0);
+
+      /* Live Value: starts at grandTotalAssets and compounds at 10% annualized over 365 days */
+      const ANNUAL_TARGET_RATE = 0.10;
+      const MS_PER_YEAR = 365 * 24 * 60 * 60 * 1000;
+      const startTimeMs = Date.now();
+      const counter = document.getElementById('counter');
+      let reels = [];
+
+      function formatNumber(n) {
+        return Math.floor(n).toLocaleString('en-US');
+      }
+
+      function getCurrentScaleValue() {
+        const elapsedMs = Date.now() - startTimeMs;
+        return grandTotalAssets * Math.pow(1 + ANNUAL_TARGET_RATE, elapsedMs / MS_PER_YEAR);
+      }
+
+      function buildCounter(str) {
+        counter.innerHTML = '';
+        reels = [];
+        for (let i = 0; i < str.length; i++) {
+          const ch = str[i];
+          if (ch === ',') {
+            const comma = document.createElement('span');
+            comma.className = 'comma';
+            comma.textContent = ',';
+            counter.appendChild(comma);
+          } else {
+            const slot = document.createElement('span');
+            slot.className = 'digit-slot';
+            const reel = document.createElement('span');
+            reel.className = 'digit-reel';
+            for (let d = 0; d <= 10; d++) {
+              const cell = document.createElement('span');
+              cell.className = 'digit-cell';
+              cell.textContent = String(d % 10);
+              reel.appendChild(cell);
+            }
+            const digit = Number(ch);
+            reel.dataset.digit = String(digit);
+            reel.style.transform = `translateY(calc(-${digit} * var(--digit-height)))`;
+            slot.appendChild(reel);
+            counter.appendChild(slot);
+            reels.push(reel);
+          }
+        }
+      }
+
+      function updateCounter(nextVal) {
+        const formatted = formatNumber(nextVal);
+        const digits = formatted.replace(/,/g, '');
+        if (digits.length !== reels.length) {
+          buildCounter(formatted);
+          return;
+        }
+        for (let i = 0; i < digits.length; i++) {
+          const reel = reels[i];
+          const prev = Number(reel.dataset.digit);
+          const next = Number(digits[i]);
+          if (prev === next) continue;
+          if (next < prev && next === 0) {
+            reel.classList.add('animate');
+            reel.style.transform = 'translateY(calc(-10 * var(--digit-height)))';
+            reel.dataset.digit = '0';
+            const onEnd = function () {
+              reel.removeEventListener('transitionend', onEnd);
+              if (reel.dataset.digit === '0') {
+                reel.classList.remove('animate');
+                reel.style.transform = 'translateY(0)';
+                void reel.offsetHeight;
+              }
+            };
+            reel.addEventListener('transitionend', onEnd);
+          } else {
+            reel.classList.add('animate');
+            reel.style.transform = `translateY(calc(-${next} * var(--digit-height)))`;
+            reel.dataset.digit = String(next);
+          }
+        }
+      }
+
+      buildCounter(formatNumber(getCurrentScaleValue()));
+      window.setInterval(function () {
+        updateCounter(getCurrentScaleValue());
+      }, 250);
+
+      /* 2. Holdings rendering */
+      let currentAssetTab = 'stocks';
+      let sortKey = 'value';
+      let sortDir = 'desc';
+
+      const holdingsHead = document.getElementById('holdingsHead');
+      const holdingsBody = document.getElementById('holdingsBody');
+      const holdingsTabs = Array.from(document.querySelectorAll('.holdings-tab'));
+
+      function formatCell(val, type) {
+        if (type === 'int') return val.toLocaleString('en-US');
+        if (type === 'pct') return val.toFixed(2) + '%';
+        return String(val);
+      }
+
+      function renderHoldings() {
+        const cfg = ASSET_TABLES[currentAssetTab];
+
+        holdingsHead.innerHTML = '';
+        const trHead = document.createElement('tr');
+        cfg.columns.forEach(function (col) {
+          const th = document.createElement('th');
+          if (col.type !== 'text') th.className = 'num-col';
+          const arrow = sortKey === col.key ? (sortDir === 'asc' ? ' ↑' : ' ↓') : '';
+          th.textContent = col.label + arrow;
+          th.addEventListener('click', function () {
+            if (sortKey === col.key) {
+              sortDir = sortDir === 'desc' ? 'asc' : 'desc';
+            } else {
+              sortKey = col.key;
+              sortDir = col.type === 'text' ? 'asc' : 'desc';
+            }
+            renderHoldings();
+          });
+          trHead.appendChild(th);
+        });
+        holdingsHead.appendChild(trHead);
+
+        const enriched = cfg.rows.map(function (r) {
+          return Object.assign({}, r, {
+            weight: grandTotalAssets > 0 ? (r.value / grandTotalAssets) * 100 : 0
+          });
+        });
+
+        enriched.sort(function (a, b) {
+          const av = a[sortKey];
+          const bv = b[sortKey];
+          const cmp = (typeof av === 'number' && typeof bv === 'number')
+            ? av - bv
+            : String(av).localeCompare(String(bv), 'en');
+          return sortDir === 'asc' ? cmp : -cmp;
+        });
+
+        holdingsBody.innerHTML = '';
+        enriched.forEach(function (row) {
+          const tr = document.createElement('tr');
+          cfg.columns.forEach(function (col) {
+            const td = document.createElement('td');
+            if (col.type !== 'text') td.className = 'num-col';
+            td.textContent = formatCell(row[col.key], col.type);
+            tr.appendChild(td);
+          });
+          holdingsBody.appendChild(tr);
+        });
+      }
+
+      holdingsTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          currentAssetTab = tab.getAttribute('data-asset');
+          sortKey = 'value';
+          sortDir = 'desc';
+          holdingsTabs.forEach(function (t) {
+            const active = t === tab;
+            t.classList.toggle('active', active);
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+          renderHoldings();
+        });
+      });
+
+      renderHoldings();
+
+      /* 3. Financial Statements */
+      const FINANCIAL_STATEMENTS = {
+        income: [
+          { type: 'sec',   label: 'I. Investment Income' },
+          { type: 'item',  label: 'Equity investment income',        v: { 2026: 1218.0, 2025: 1654.0, 2024: 1842.0, 2023: 1710.0, 2022: -1420.0 } },
+          { type: 'item',  label: 'Fixed income investment income',  v: { 2026: 336.0,  2025: 462.0,  2024: 418.5,  2023: 325.0,  2022: -310.0 } },
+          { type: 'item',  label: 'Alternative asset income',        v: { 2026: 187.5,  2025: 254.0,  2024: 248.0,  2023: 202.0,  2022: 146.0 } },
+          { type: 'item',  label: 'Foreign exchange gains / (losses)', v: { 2026: -390.0, 2025: -1160.0, 2024: 1120.0, 2023: 400.0, 2022: 590.0 } },
+          { type: 'sub',   label: 'Total Investment Income',         v: { 2026: 1351.5, 2025: 1210.0, 2024: 3628.5, 2023: 2637.0, 2022: -994.0 } },
+          { type: 'sec',   label: 'II. Management & Operating Expenses' },
+          { type: 'item',  label: 'Investment management fees',      v: { 2026: -13.7,  2025: -12.8,  2024: -11.8,  2023: -10.5,  2022: -9.8 } },
+          { type: 'item',  label: 'Custody & operating expenses',    v: { 2026: -7.8,   2025: -7.2,   2024: -6.7,   2023: -6.5,   2022: -6.2 } },
+          { type: 'sub',   label: 'Total Expenses',                  v: { 2026: -21.5,  2025: -20.0,  2024: -18.5,  2023: -17.0,  2022: -16.0 } },
+          { type: 'total', label: 'III. Net Income',                 v: { 2026: 1330.0, 2025: 1190.0, 2024: 3610.0, 2023: 2620.0, 2022: -1010.0 } }
+        ],
+        balance: [
+          { type: 'sec',   label: 'I. Assets' },
+          { type: 'item',  label: 'Cash & cash equivalents',         v: { 2026: 486.5,   2025: 448.2,   2024: 412.6,   2023: 378.4,   2022: 342.0 } },
+          { type: 'item',  label: 'Equity investments',              v: { 2026: 9549.0,  2025: 8948.0,  2024: 8295.0,  2023: 6620.0,  2022: 5210.0 } },
+          { type: 'item',  label: 'Fixed income investments',        v: { 2026: 7529.0,  2025: 7055.0,  2024: 6548.0,  2023: 5230.0,  2022: 4140.0 } },
+          { type: 'item',  label: 'Alternative investments',         v: { 2026: 5236.2,  2025: 4915.6,  2024: 4580.4,  2023: 3610.6,  2022: 2816.0 } },
+          { type: 'item',  label: 'Dividends & interest receivable', v: { 2026: 153.5,   2025: 142.0,   2024: 129.4,   2023: 111.0,   2022: 96.0 } },
+          { type: 'total', label: 'Total Assets',                    v: { 2026: 22954.2, 2025: 21508.8, 2024: 19965.4, 2023: 15950.0, 2022: 12604.0 } },
+          { type: 'sec',   label: 'II. Liabilities' },
+          { type: 'item',  label: 'Management & operating fees payable', v: { 2026: 14.9, 2025: 13.8,   2024: 12.6,    2023: 11.2,    2022: 10.1 } },
+          { type: 'item',  label: 'Unsettled trade payables',        v: { 2026: 198.4,   2025: 186.5,   2024: 168.2,   2023: 148.8,   2022: 136.4 } },
+          { type: 'item',  label: 'Other current liabilities',       v: { 2026: 40.9,    2025: 38.5,    2024: 34.6,    2023: 30.0,    2022: 27.5 } },
+          { type: 'sub',   label: 'Total Liabilities',               v: { 2026: 254.2,   2025: 238.8,   2024: 215.4,   2023: 190.0,   2022: 174.0 } },
+          { type: 'sec',   label: 'III. Equity (Net Asset Value)' },
+          { type: 'item',  label: 'Cumulative net capital inflows',  v: { 2026: 5580.0,  2025: 5480.0,  2024: 5150.0,  2023: 4770.0,  2022: 4060.0 } },
+          { type: 'item',  label: 'Retained earnings & cumulative gains', v: { 2026: 17120.0, 2025: 15790.0, 2024: 14600.0, 2023: 10990.0, 2022: 8370.0 } },
+          { type: 'sub',   label: 'Total Equity',                    v: { 2026: 22700.0, 2025: 21270.0, 2024: 19750.0, 2023: 15760.0, 2022: 12430.0 } },
+          { type: 'total', label: 'Total Liabilities & Equity',      v: { 2026: 22954.2, 2025: 21508.8, 2024: 19965.4, 2023: 15950.0, 2022: 12604.0 } }
+        ],
+        cashflow: [
+          { type: 'sec',   label: 'I. Operating & Investing Activities' },
+          { type: 'item',  label: 'Dividends & interest received',   v: { 2026: 558.0,  2025: 524.0,  2024: 485.0,  2023: 432.0,   2022: 386.0 } },
+          { type: 'item',  label: 'Net cash used in investments',    v: { 2026: -595.4, 2025: -790.8, 2024: -824.2, 2023: -1096.4, 2022: -1442.0 } },
+          { type: 'item',  label: 'Management & operating expenses paid', v: { 2026: -20.9, 2025: -19.4, 2024: -18.0, 2023: -16.8, 2022: -15.6 } },
+          { type: 'sub',   label: 'Net Cash from Operating & Investing', v: { 2026: -58.3, 2025: -286.2, 2024: -357.2, 2023: -681.2, 2022: -1071.6 } },
+          { type: 'sec',   label: 'II. Financing Activities' },
+          { type: 'item',  label: 'Net capital inflows',             v: { 2026: 100.0,  2025: 330.0,  2024: 380.0,  2023: 710.0,   2022: 1100.0 } },
+          { type: 'sub',   label: 'Net Cash from Financing',         v: { 2026: 100.0,  2025: 330.0,  2024: 380.0,  2023: 710.0,   2022: 1100.0 } },
+          { type: 'sec',   label: 'III. FX Effect & Cash Balance' },
+          { type: 'item',  label: 'Effect of exchange rate changes on cash', v: { 2026: -3.4, 2025: -8.2, 2024: 11.4, 2023: 7.6, 2022: 9.2 } },
+          { type: 'sub',   label: 'Net Increase in Cash & Equivalents', v: { 2026: 38.3, 2025: 35.6, 2024: 34.2, 2023: 36.4, 2022: 37.6 } },
+          { type: 'item',  label: 'Cash & equivalents, beginning of year', v: { 2026: 448.2, 2025: 412.6, 2024: 378.4, 2023: 342.0, 2022: 304.4 } },
+          { type: 'total', label: 'Cash & equivalents, end of year', v: { 2026: 486.5,  2025: 448.2,  2024: 412.6,  2023: 378.4,   2022: 342.0 } }
+        ]
+      };
+
+      const finBody = document.getElementById('finBody');
+      const finTabs = Array.from(document.querySelectorAll('.fin-tab'));
+      const finYearSelect = document.getElementById('finYearSelect');
+      const finYearCol = document.getElementById('finYearCol');
+
+      let currentFinTab = 'income';
+      let currentFinYear = Number(finYearSelect.value);
+
+      function renderFinancials() {
+        const rows = FINANCIAL_STATEMENTS[currentFinTab] || [];
+        finYearCol.textContent = String(currentFinYear);
+        finBody.innerHTML = '';
+
+        rows.forEach(function (r) {
+          const tr = document.createElement('tr');
+          if (r.type === 'sec') {
+            tr.className = 'sec-row';
+            const td = document.createElement('td');
+            td.colSpan = 2;
+            td.textContent = r.label;
+            tr.appendChild(td);
+          } else {
+            if (r.type === 'sub') tr.className = 'sub-row';
+            if (r.type === 'total') tr.className = 'total-row';
+
+            const tdLabel = document.createElement('td');
+            if (r.type === 'item') tdLabel.className = 'indent';
+            tdLabel.textContent = r.label;
+            tr.appendChild(tdLabel);
+
+            const tdVal = document.createElement('td');
+            tdVal.className = 'num-col';
+            tdVal.textContent = r.v[currentFinYear].toLocaleString('en-US', {
+              minimumFractionDigits: 1,
+              maximumFractionDigits: 1
+            });
+            tr.appendChild(tdVal);
+          }
+          finBody.appendChild(tr);
+        });
+      }
+
+      finTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          currentFinTab = tab.getAttribute('data-fin');
+          finTabs.forEach(function (t) {
+            const active = t === tab;
+            t.classList.toggle('active', active);
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+          renderFinancials();
+        });
+      });
+
+      finYearSelect.addEventListener('change', function () {
+        currentFinYear = Number(finYearSelect.value);
+        renderFinancials();
+      });
+
+      renderFinancials();
+    })();
+  </script>
+</body>
+</html>
