@@ -117,6 +117,24 @@
       transition: transform 0.22s ease-out;
     }
 
+    @media (prefers-reduced-motion: reduce) {
+      .digit-reel.animate {
+        transition: none;
+      }
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
     .digit-cell {
       height: var(--digit-height);
       display: flex;
@@ -269,7 +287,8 @@
   </header>
 
   <section id="page-counter" class="page active" aria-label="Live Value">
-    <div id="counter" class="counter" aria-label="Live rolling portfolio value"></div>
+    <span id="counterSr" class="sr-only" aria-live="off"></span>
+    <div id="counter" class="counter" aria-hidden="true"></div>
   </section>
 
   <section id="page-holdings" class="page" aria-label="Holdings">
@@ -286,6 +305,7 @@
         <table id="holdingsTable">
           <thead id="holdingsHead"></thead>
           <tbody id="holdingsBody"></tbody>
+          <tfoot id="holdingsFoot"></tfoot>
         </table>
       </div>
     </div>
@@ -338,6 +358,9 @@
 
       brandBtn.addEventListener('click', function () {
         showPage('page-counter');
+        if (typeof updateCounter === 'function') {
+          updateCounter(getCurrentScaleValue());
+        }
       });
 
       navBtns.forEach(function (btn) {
@@ -354,6 +377,7 @@
             { key: 'value',  label: 'Market Value', type: 'int' },
             { key: 'weight', label: 'Weight',       type: 'pct' },
             { key: 'cost',   label: 'Cost Basis',   type: 'int' },
+            { key: 'ret',    label: 'Return',       type: 'signedPct' },
             { key: 'shares', label: 'Shares',       type: 'int' }
           ],
           rows: [
@@ -390,6 +414,7 @@
             { key: 'value',  label: 'Market Value', type: 'int' },
             { key: 'weight', label: 'Weight',       type: 'pct' },
             { key: 'cost',   label: 'Cost Basis',   type: 'int' },
+            { key: 'ret',    label: 'Return',       type: 'signedPct' },
             { key: 'units',  label: 'Units',        type: 'int' }
           ],
           rows: [
@@ -420,11 +445,13 @@
         return acc + ASSET_TABLES[k].rows.reduce(function (s, r) { return s + r.value; }, 0);
       }, 0);
 
-      /* Live Value: starts at grandTotalAssets and compounds at 10% annualized over 365 days */
+      /* Live Value: compounds continuously from fixed UTC epoch at 10% annualized over 365 days */
       const ANNUAL_TARGET_RATE = 0.10;
       const MS_PER_YEAR = 365 * 24 * 60 * 60 * 1000;
-      const startTimeMs = Date.now();
+      const EPOCH_MS = Date.UTC(2026, 0, 1);
       const counter = document.getElementById('counter');
+      const counterSr = document.getElementById('counterSr');
+      const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
       let reels = [];
 
       function formatNumber(n) {
@@ -432,13 +459,24 @@
       }
 
       function getCurrentScaleValue() {
-        const elapsedMs = Date.now() - startTimeMs;
+        const elapsedMs = Math.max(0, Date.now() - EPOCH_MS);
         return grandTotalAssets * Math.pow(1 + ANNUAL_TARGET_RATE, elapsedMs / MS_PER_YEAR);
+      }
+
+      function clearPendingRoll(reel, snapDigit) {
+        if (reel._onRollEnd) {
+          reel.removeEventListener('transitionend', reel._onRollEnd);
+          reel._onRollEnd = null;
+          reel.classList.remove('animate');
+          reel.style.transform = `translateY(calc(-${snapDigit} * var(--digit-height)))`;
+          void reel.offsetHeight;
+        }
       }
 
       function buildCounter(str) {
         counter.innerHTML = '';
         reels = [];
+        counterSr.textContent = str;
         for (let i = 0; i < str.length; i++) {
           const ch = str[i];
           if (ch === ',') {
@@ -451,7 +489,7 @@
             slot.className = 'digit-slot';
             const reel = document.createElement('span');
             reel.className = 'digit-reel';
-            for (let d = 0; d <= 10; d++) {
+            for (let d = 0; d < 20; d++) {
               const cell = document.createElement('span');
               cell.className = 'digit-cell';
               cell.textContent = String(d % 10);
@@ -469,28 +507,41 @@
 
       function updateCounter(nextVal) {
         const formatted = formatNumber(nextVal);
+        counterSr.textContent = formatted;
         const digits = formatted.replace(/,/g, '');
         if (digits.length !== reels.length) {
           buildCounter(formatted);
           return;
         }
+        const reduceMotion = reducedMotionQuery.matches;
         for (let i = 0; i < digits.length; i++) {
           const reel = reels[i];
           const prev = Number(reel.dataset.digit);
           const next = Number(digits[i]);
           if (prev === next) continue;
-          if (next < prev && next === 0) {
+
+          clearPendingRoll(reel, prev);
+
+          if (reduceMotion) {
+            reel.classList.remove('animate');
+            reel.style.transform = `translateY(calc(-${next} * var(--digit-height)))`;
+            reel.dataset.digit = String(next);
+          } else if (next < prev) {
             reel.classList.add('animate');
-            reel.style.transform = 'translateY(calc(-10 * var(--digit-height)))';
-            reel.dataset.digit = '0';
+            reel.style.transform = `translateY(calc(-${10 + next} * var(--digit-height)))`;
+            reel.dataset.digit = String(next);
             const onEnd = function () {
               reel.removeEventListener('transitionend', onEnd);
-              if (reel.dataset.digit === '0') {
+              if (reel._onRollEnd === onEnd) {
+                reel._onRollEnd = null;
+              }
+              if (reel.dataset.digit === String(next)) {
                 reel.classList.remove('animate');
-                reel.style.transform = 'translateY(0)';
+                reel.style.transform = `translateY(calc(-${next} * var(--digit-height)))`;
                 void reel.offsetHeight;
               }
             };
+            reel._onRollEnd = onEnd;
             reel.addEventListener('transitionend', onEnd);
           } else {
             reel.classList.add('animate');
@@ -502,7 +553,9 @@
 
       buildCounter(formatNumber(getCurrentScaleValue()));
       window.setInterval(function () {
-        updateCounter(getCurrentScaleValue());
+        if (!document.hidden && document.getElementById('page-counter').classList.contains('active')) {
+          updateCounter(getCurrentScaleValue());
+        }
       }, 250);
 
       /* 2. Holdings rendering */
@@ -512,11 +565,13 @@
 
       const holdingsHead = document.getElementById('holdingsHead');
       const holdingsBody = document.getElementById('holdingsBody');
+      const holdingsFoot = document.getElementById('holdingsFoot');
       const holdingsTabs = Array.from(document.querySelectorAll('.holdings-tab'));
 
       function formatCell(val, type) {
         if (type === 'int') return val.toLocaleString('en-US');
         if (type === 'pct') return val.toFixed(2) + '%';
+        if (type === 'signedPct') return (val > 0 ? '+' : '') + val.toFixed(2) + '%';
         return String(val);
       }
 
@@ -544,9 +599,13 @@
         holdingsHead.appendChild(trHead);
 
         const enriched = cfg.rows.map(function (r) {
-          return Object.assign({}, r, {
+          const extra = {
             weight: grandTotalAssets > 0 ? (r.value / grandTotalAssets) * 100 : 0
-          });
+          };
+          if (typeof r.cost === 'number' && r.cost > 0) {
+            extra.ret = ((r.value - r.cost) / r.cost) * 100;
+          }
+          return Object.assign({}, r, extra);
         });
 
         enriched.sort(function (a, b) {
@@ -569,6 +628,35 @@
           });
           holdingsBody.appendChild(tr);
         });
+
+        const totalValue = cfg.rows.reduce(function (s, r) { return s + r.value; }, 0);
+        const totalWeight = grandTotalAssets > 0 ? (totalValue / grandTotalAssets) * 100 : 0;
+        const hasCost = cfg.columns.some(function (c) { return c.key === 'cost'; });
+        const totalCost = hasCost ? cfg.rows.reduce(function (s, r) { return s + (r.cost || 0); }, 0) : 0;
+        const totalRet = (hasCost && totalCost > 0) ? ((totalValue - totalCost) / totalCost) * 100 : null;
+
+        holdingsFoot.innerHTML = '';
+        const trFoot = document.createElement('tr');
+        trFoot.className = 'total-row';
+        cfg.columns.forEach(function (col) {
+          const td = document.createElement('td');
+          if (col.type !== 'text') td.className = 'num-col';
+          if (col.key === 'name') {
+            td.textContent = 'Total';
+          } else if (col.key === 'value') {
+            td.textContent = formatCell(totalValue, 'int');
+          } else if (col.key === 'weight') {
+            td.textContent = formatCell(totalWeight, 'pct');
+          } else if (col.key === 'cost') {
+            td.textContent = formatCell(totalCost, 'int');
+          } else if (col.key === 'ret' && totalRet !== null) {
+            td.textContent = formatCell(totalRet, 'signedPct');
+          } else {
+            td.textContent = '—';
+          }
+          trFoot.appendChild(td);
+        });
+        holdingsFoot.appendChild(trFoot);
       }
 
       holdingsTabs.forEach(function (tab) {
